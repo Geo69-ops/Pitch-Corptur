@@ -263,6 +263,41 @@ html:not(.motion) .waterline{position:relative;top:0}
   .readout b{font-size:14px}
 }
 
+/* ============ ESCENA 6 · ARQUITECTURA ============ */
+#s5{--track:330dvh;background:linear-gradient(180deg,var(--bg),#121a14 40%,var(--bg))}
+.s5-shell{display:grid;grid-template-rows:auto auto 1fr;min-height:100dvh;padding-top:calc(var(--nav-h) + 4px)}
+.motion #s5 .s5-shell{height:100dvh}
+.s5-top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-bottom:12px}
+.s5-top h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+.s5-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.s5-bar .sp{flex:1}
+.s5-bar .grp{display:flex;flex-wrap:wrap;gap:6px}
+.s5-main{position:relative;min-height:440px}
+.s5-main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.s5-cap{position:absolute;left:0;top:14px;max-width:min(420px,60%);z-index:2;pointer-events:none;transition:filter 220ms var(--ease-out),opacity 220ms var(--ease-out)}
+.s5-cap b{display:block;font-size:17px;letter-spacing:-.015em;margin-bottom:4px}
+.s5-cap p{font-size:13.5px;color:var(--soft);line-height:1.5}
+.drawer{position:absolute;top:10px;right:0;bottom:10px;width:min(380px,92%);z-index:5;background:rgba(24,30,24,.97);border:1px solid var(--line);border-radius:var(--r-surface);padding:20px;overflow-y:auto;overscroll-behavior:contain;transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform 260ms var(--ease-drawer),visibility 0s linear 260ms}
+.drawer.open{transform:none;visibility:visible;transition:transform 260ms var(--ease-drawer),visibility 0s}
+.drawer .x{position:absolute;top:12px;right:12px;width:36px;height:36px;padding:0;justify-content:center}
+.drawer h3{padding-right:44px;font-size:1.25rem}
+.drawer .code{font:600 12px var(--f-mono);color:var(--teal);margin-bottom:6px}
+.drawer h4{font:600 13px var(--f-sans);color:var(--amber);margin:18px 0 8px}
+.drawer p,.drawer li{font-size:14px;color:#ddd2bd;line-height:1.5}
+.drawer ul{padding-left:18px;display:grid;gap:4px}
+.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--f-mono);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ln span:last-child{color:var(--teal);text-align:right}
+.rec{border:1px solid var(--line);border-radius:var(--r-cell);padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.rec b{display:block;font-size:14px}
+.rec .t{display:inline-block;font:500 11.5px var(--f-mono);color:var(--teal-2);margin:4px 8px 0 0}
+.rec a{display:inline-block;margin-top:6px;font:600 13px var(--f-sans);color:var(--teal);text-underline-offset:3px}
+@media (max-width:900px){
+  .drawer{top:auto;left:0;right:0;bottom:0;width:100%;max-height:62%;transform:translateY(calc(100% + 24px))}
+  .s5-cap{max-width:100%;position:relative;top:0;padding:10px 0}
+  .s5-main{min-height:360px}
+  .s5-bar .sp{display:none}
+}
+
 /* ============ ESCENA 7 · CIERRE ============ */
 #s6{padding:clamp(96px,16vh,180px) 0 72px;position:relative;overflow:hidden;isolation:isolate}
 .s6-bg{position:absolute;inset:0;z-index:-1}
@@ -477,6 +512,27 @@ dialog.in::backdrop{opacity:1}
   </div>
 </section>
 
+<!-- ============ Por capas, no de golpe: arquitectura en 3 etapas ============ -->
+<section id="s5" class="track" aria-label="Arquitectura evolutiva en 3 etapas">
+  <div class="sticky">
+    <div class="wrap s5-shell">
+      <div class="s5-top">
+        <h2>Se construye por capas, <span class="accent">no de golpe.</span></h2>
+        <p class="body" style="max-width:46ch">Tres etapas, cada una sobre la anterior. Toque cualquier nodo para ver sus datos sincronizados desde Google Sheets.</p>
+      </div>
+      <div class="s5-bar" id="s5bar"></div>
+      <div class="s5-main" id="s5main">
+        <div class="s5-cap" id="s5cap" aria-live="polite"></div>
+        <canvas id="graphCv" aria-label="Diagrama interactivo del Sistema de Información por etapas"></canvas>
+        <aside class="drawer" id="drawer" aria-label="Detalle del nodo">
+          <button class="chipb x" id="drawerX" type="button" aria-label="Cerrar detalle">✕</button>
+          <div id="drawerBody"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ Un sistema, tres miradas ============ -->
 <section id="sSI" aria-label="Ilustración del Sistema de Información">
   <div class="wrap si-head">
@@ -685,6 +741,26 @@ const GALLERY = Object.freeze([
 ]);
 
 /* Herramientas del sistema (enlaces reales de SITurismo) */
+const ATR = Object.freeze([
+  { name: 'Páramo de Sabana Rubia', zone: 'Alta montaña', img: 'media/sabana-rubia.webp' },
+  { name: 'Pozo Azul', zone: 'Ruta del agua', img: 'media/pozo-azul.webp' },
+  { name: 'Plaza de Manaure', zone: 'Casco urbano', img: 'media/plaza-manaure.webp' },
+]);
+const TOOLS_MAP = Object.freeze([
+  { n: 'Form. Caracterización', k: 'Google Forms', url: 'https://forms.gle/oSLaKVsdnCZ7xpH69' },
+  { n: 'Form. Legalidad', k: 'Google Forms', url: 'https://forms.gle/SnKiUS7ob4rZdqLS7' },
+  { n: 'Form. Satisfacción Turista', k: 'Google Forms', url: 'https://forms.gle/dQUMojoHM1TEfL8e8' },
+  { n: 'Base de Datos Unificada', k: 'Google Sheets', url: `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit` },
+  { n: 'Control de Datos', k: 'AppSheet', url: 'https://www.appsheet.com/start/7518ae43-c3bc-4fc2-a55f-976b0eb805ee' },
+  { n: 'Tablero Ejecutivo', k: 'Looker Studio', url: '' },
+  { n: 'Intranet de Planeación', k: 'Google Sites', url: 'https://sites.google.com/view/manaurebalcndecesar/inicio' },
+  { n: 'Portal Web Dinámico', k: 'JavaScript + Sheets', url: 'https://www.corptur.com/' },
+]);
+const ACTORS = Object.freeze([
+  { id: 'corptur', label: 'CORPTUR', items: ['Gobernanza real sobre cada dato publicado.', 'Control de estado, legalidad y autorización de datos.', 'Tablero de decisiones en vivo, también para Planeación.'] },
+  { id: 'oper', label: 'Operador', items: ['Visibilidad formalizada ante el turista.', 'Vitrina digital gratuita, enlazada a su Instagram.', 'Actualización ágil desde un formulario.'] },
+  { id: 'tur', label: 'Turista', items: ['Catálogo verificado por la entidad.', 'Rutas seguras con operadores activos.', 'Canal directo para calificar su experiencia.'] },
+]);
 const MEET_STEPS = Object.freeze([
   { t: 'Hoy, uno a uno', d: 'Dos personas visitan oferente por oferente. El levantamiento toma semanas y se desactualiza antes de terminar.' },
   { t: 'Reunir a todos', d: 'Una Gran Reunión Unificada convoca a todos los operadores turísticos: un solo lugar, una sola jornada.' },
@@ -1303,6 +1379,177 @@ function createMeetingUI(meeting, scroller) {
 }
 
 /* =====================================================================
+   11. ESCENA 6 · Arquitectura en 3 etapas (grafo de SITurismo, limitado a 3 etapas)
+   ===================================================================== */
+const STAGES = Object.freeze([
+  ['Estructura Web', 'Personal Operativo y Operadores alimentan el repositorio inicial en Google Drive. La Página Web abre la ventana pública y los Turistas interactúan con ella.'],
+  ['Arquitectura de Datos', 'La Reunión Unificada nutre la base maestra: formularios y web convergen en la Base de Datos Unificada, Control de Datos valida en doble vía y el Tablero entrega indicadores al despacho.'],
+  ['Ingeniería de Datos', 'Planeación se integra vía INTRANET, la Unificada se segmenta en Base de Operadores y JavaScript la publica en vivo en la Página Web, sin tocar código.'],
+]);
+const MAX_STAGE = STAGES.length;
+const FILTERS = Object.freeze(['ALL', 'CORPTUR', 'OPERADORES', 'TURISTAS', 'PLANEACIÓN']);
+const COL = Object.freeze({ actor: '#b8ad97', store: '#ef7f2c', tool: '#f5a35f', gov: '#e4c48c' });
+// l/h: etapa mínima/máxima · fx/fy: posición relativa · u: actores · m: claves para vincular herramientas
+const NODES = Object.freeze([
+  { id: 'pers', code: 'PO', l: 1, h: 3, fx: .06, fy: .2, lb: 'Personal\nOperativo', c: COL.actor, u: ['CORPTUR'], m: [], d: ['Carga y actualiza archivos en Drive.', 'Opera Control de Datos (AppSheet) para validar y corregir la Base Unificada.'] },
+  { id: 'oper', code: 'OT', l: 1, h: 3, fx: .06, fy: .56, lb: 'Operadores\nTurísticos', c: COL.actor, u: ['OPERADORES'], m: ['caracterizacion', 'legalidad'], d: ['Comparten documentos y catálogo mediante Drive.', 'Diligencian los formularios de Caracterización y Legalidad en la Reunión Unificada.'] },
+  { id: 'tur', code: 'TU', l: 1, h: 3, fx: .94, fy: .62, lb: 'Turistas', c: COL.actor, u: ['TURISTAS'], m: ['satisfaccion'], d: ['Consultan la Página Web.', 'Consultan la web y responden el formulario de satisfacción, que alimenta la Base de Datos Turistas.', 'Consumen la oferta dinámica publicada con JavaScript.'] },
+  { id: 'plan', code: 'PL', l: 3, h: 3, fx: .06, fy: .9, lb: 'Planeación', c: COL.actor, u: ['PLANEACIÓN'], m: [], d: 'Publica insumos de planeación en la INTRANET.' },
+  { id: 'uni', code: 'BU', l: 1, h: 3, fx: .5, fy: .44, lb: 'Base de Datos\nUnificada', c: COL.store, u: ['CORPTUR'], m: ['unificada'], d: ['Google Drive centraliza los archivos del personal y de los operadores, y alimenta la web.', 'Google Sheets consolida formularios, web y Control de Datos en una sola fuente de verdad.', 'Fuente maestra: se segmenta hacia la Base de Datos Operadores y recibe la INTRANET.'] },
+  { id: 'ctrl', code: 'CD', l: 2, h: 3, fx: .27, fy: .2, lb: 'Control de\nDatos', c: COL.gov, u: ['CORPTUR'], m: ['control de datos'], d: 'AppSheet: moderación y calidad de datos, con lectura y escritura sobre la Base Unificada.' },
+  { id: 'fcar', code: 'FC', l: 2, h: 3, fx: .27, fy: .47, lb: 'Form.\nCaracterización', c: COL.tool, u: ['OPERADORES'], m: ['caracterizacion'], d: 'Google Forms: perfil, servicios y capacidad de cada operador.' },
+  { id: 'fleg', code: 'FL', l: 2, h: 3, fx: .27, fy: .66, lb: 'Form.\nLegalidad', c: COL.tool, u: ['OPERADORES'], m: ['legalidad'], d: 'Google Forms: RNT, vigencias, autorización de datos y documentos legales.' },
+  { id: 'bdt', code: 'BT', l: 2, h: 3, fx: .56, fy: .86, lb: 'Base de Datos\nTuristas', c: COL.store, u: ['CORPTUR'], m: [], d: 'Respuestas de satisfacción capturadas desde la web; se integran a la Unificada.' },
+  { id: 'tab', code: 'LS', l: 2, h: 3, fx: .5, fy: .1, lb: 'Tablero de\nCaracterización', c: COL.gov, u: ['CORPTUR'], m: ['tablero'], d: 'Looker Studio: indicadores de caracterización y estado de la oferta para el despacho.' },
+  { id: 'intra', code: 'IN', l: 3, h: 3, fx: .27, fy: .9, lb: 'INTRANET', c: COL.tool, u: ['PLANEACIÓN'], m: ['intranet'], d: 'Sitio interno (Google Sites y Drive) con documentos de Planeación que nutren la Unificada.' },
+  { id: 'bdo', code: 'BO', l: 3, h: 3, fx: .76, fy: .18, lb: 'Base de Datos\nOperadores', c: COL.store, u: ['CORPTUR'], m: [], d: 'Segmento publicable de la Unificada: catálogo depurado de operadores y oferta turística.' },
+  { id: 'js', code: 'JS', l: 3, h: 3, fx: .76, fy: .4, lb: 'JavaScript\n(GViz/CSV)', c: COL.gov, u: ['TURISTAS'], m: ['portal'], d: 'Consume la Base de Operadores en vivo (gviz, CSV, JSON) y renderiza la oferta regional en la web sin tocar código.' },
+  { id: 'web', code: 'WEB', l: 1, h: 3, fx: .74, fy: .64, lb: 'Página Web\n(Google Sites)', c: COL.tool, u: ['TURISTAS'], m: ['portal', 'satisfaccion'], d: ['Sitio público y ventana del destino hacia el visitante.', 'Sitio público; el formulario de turistas alimenta la Base de Datos Turistas.', 'Muestra la oferta dinámica servida por JavaScript.'] },
+]);
+const NB = Object.freeze(Object.fromEntries(NODES.map((n) => [n.id, n])));
+const EDGES_RAW = Object.freeze([['pers', 'uni', 1, 1], ['oper', 'uni', 1, 1], ['uni', 'web', 1, 1], ['tur', 'web', 1, 3, 1], ['pers', 'ctrl', 2, 3], ['ctrl', 'uni', 2, 3, 1], ['oper', 'fcar', 2, 3], ['oper', 'fleg', 2, 3], ['fcar', 'uni', 2, 3], ['fleg', 'uni', 2, 3], ['web', 'bdt', 2, 3], ['bdt', 'uni', 2, 3], ['uni', 'tab', 2, 3], ['plan', 'intra', 3, 3], ['intra', 'uni', 3, 3], ['uni', 'bdo', 3, 3], ['bdo', 'js', 3, 3], ['js', 'web', 3, 3]]);
+const EDGES = Object.freeze(EDGES_RAW.flatMap((e, i) => {
+  const base = { a: e[0], b: e[1], l: e[2], h: e[3], c: e[4] ? .7 : 0, o: i * .13 };
+  return e[4] ? [base, { a: e[1], b: e[0], l: e[2], h: e[3], c: .7, o: i * .13 + .5 }] : [base];
+}));
+
+function createGraph({ onStageRequest }) {
+  const S = { stage: 1, sel: null, filter: 'ALL', hover: null, data: store.get() };
+  const alpha = Object.fromEntries(NODES.map((n) => [n.id, 0]));
+  const pos = {};
+  const vis = (n) => S.stage >= n.l && S.stage <= n.h;
+  const lab = (n) => (n.id === 'uni' && S.stage === 1 ? 'Google\nDrive' : n.lb);
+  const flat = (s) => s.replace(/\n/g, ' ');
+  const desc = (n) => (Array.isArray(n.d) ? n.d[clamp(S.stage - n.l, 0, n.d.length - 1)] : n.d);
+  const canvas = $('#graphCv');
+  const rad = () => (stage.w < 640 ? 17 : 23);
+  const ctrlPt = (e) => { const a = pos[e.a], b = pos[e.b], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; return { x: (a.x + b.x) / 2 - dy / L * e.c * L * .14, y: (a.y + b.y) / 2 + dx / L * e.c * L * .14 }; };
+  const qpt = (a, b, c, t) => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
+
+  const stage = createStage(canvas, (c, w, h, ts) => {
+    c.clearRect(0, 0, w, h);
+    const R = rad(), fs = w < 640 ? 10 : 12, topPad = w < 900 ? 34 : Math.max(96, h * .19);
+    const px = Math.max(42, w * .05), py = Math.max(40, h * .07);
+    NODES.forEach((n) => { pos[n.id] = { x: px + n.fx * (w - 2 * px), y: topPad + n.fy * (h - topPad - py - 22) }; });
+    let settling = false;
+    NODES.forEach((n) => {
+      const f = S.filter === 'ALL' || n.u.includes(S.filter);
+      const t = vis(n) ? (f ? 1 : .22) : 0;
+      alpha[n.id] = RM ? t : alpha[n.id] + (t - alpha[n.id]) * .14;
+      if (Math.abs(t - alpha[n.id]) < .01) alpha[n.id] = t; else settling = true;
+    });
+    EDGES.forEach((e) => {
+      const al = Math.min(alpha[e.a], alpha[e.b]); if (al < .03) return;
+      const A = pos[e.a], B = pos[e.b], C = ctrlPt(e), hl = S.sel && (S.sel === e.a || S.sel === e.b);
+      c.globalAlpha = al; c.strokeStyle = hl ? 'rgba(228,196,140,.9)' : 'rgba(220,190,150,.26)'; c.lineWidth = hl ? 2.2 : 1.3;
+      c.beginPath(); c.moveTo(A.x, A.y); c.quadraticCurveTo(C.x, C.y, B.x, B.y); c.stroke();
+      const p1 = qpt(A, B, C, .62), p2 = qpt(A, B, C, .66), an = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      c.fillStyle = hl ? '#e4c48c' : 'rgba(220,190,150,.55)'; c.save(); c.translate(p1.x, p1.y); c.rotate(an);
+      c.beginPath(); c.moveTo(6, 0); c.lineTo(-4, -3.5); c.lineTo(-4, 3.5); c.fill(); c.restore();
+      for (let i = 0; i < 3; i++) {
+        const t = RM ? (i + 1) / 4 : (ts * .00007 + i / 3 + e.o) % 1, pt = qpt(A, B, C, t);
+        c.fillStyle = hl ? '#ffe0ae' : (i === 1 ? '#e4c48c' : '#ef7f2c'); dot(c, pt.x, pt.y, hl ? 3 : 2.3);
+      }
+    });
+    NODES.forEach((n) => {
+      const a = alpha[n.id]; if (a < .02) return;
+      const { x, y } = pos[n.id], on = S.sel === n.id || S.hover === n.id;
+      c.globalAlpha = a; c.fillStyle = '#1c241c'; c.strokeStyle = on ? '#e4c48c' : n.c; c.lineWidth = on ? 3 : 2;
+      c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fill(); c.stroke();
+      if (S.sel === n.id && !RM) { const k = (ts * .0018) % 1; c.globalAlpha = a * (1 - k); c.beginPath(); c.arc(x, y, R + k * 14, 0, Math.PI * 2); c.stroke(); c.globalAlpha = a; }
+      c.fillStyle = on ? '#e4c48c' : n.c; c.font = `600 ${R * .5}px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(n.code, x, y + 1);
+      c.fillStyle = '#f4ecdc'; c.font = `600 ${fs}px ${SANS}`; c.textBaseline = 'alphabetic';
+      lab(n).split('\n').forEach((s, i) => c.fillText(s, x, y + R + 15 + i * (fs + 2)));
+    });
+    c.globalAlpha = 1;
+    if (RM && settling) stage.invalidate();
+  });
+
+  function hit(ev) {
+    const r = canvas.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, R = rad() + 8;
+    let best = null, bd = 1e9;
+    NODES.forEach((n) => { if (alpha[n.id] < .2 || !pos[n.id]) return; const d = Math.hypot(pos[n.id].x - x, pos[n.id].y - y); if (d < R && d < bd) { bd = d; best = n.id; } });
+    return best;
+  }
+  canvas.addEventListener('click', (e) => { const id = hit(e); if (id) select(id); else { S.sel = null; closeDrawer(); stage.invalidate(); } });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const h = hit(e); if (h !== S.hover) { S.hover = h; canvas.style.cursor = h ? 'pointer' : 'default'; stage.invalidate(); } });
+  canvas.addEventListener('pointerleave', () => { S.hover = null; stage.invalidate(); });
+
+  const drawer = $('#drawer'), body = $('#drawerBody');
+  const ln = (a, b) => `<div class="ln"><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+  const short = (n) => n.replace(/\s*\(.*\)\s*/, '');
+  function sample(id) {
+    const o = S.data.ops, pr = S.data.prods;
+    switch (id) {
+      case 'tab': return [['Oferentes activos', `${o.filter(isActive).length} de ${o.length}`], ['Oferentes activos (%)', activePct(o) + '%'], ['Productos ofertados', pr.length], ['Capacidad instalada', capacity(o) + ' personas'], ['Caracterización completa', charPct(o) + '%'], ['Aves registradas', S.data.birds.length], ['Satisfacción turistas', '4,6 / 5 (muestra)']];
+      case 'ctrl': return [['Oferentes inactivos', o.filter((x) => !isActive(x)).length], ['Autorización Ley 1581 pendiente', o.filter((x) => !/^s[ií]/i.test(x.auth)).length], ['Campos por diligenciar', o.reduce((s, x) => s + (x.pend || 0), 0)], ['Sin Instagram', o.filter((x) => !igHandle(x.ig)).length], ['Duplicados por nombre', o.length - new Set(o.map((x) => norm(x.name))).size]];
+      case 'bdt': return [['T-0231 · Valledupar', 'Satisfacción 5'], ['T-0232 · Bogotá', 'Satisfacción 4'], ['T-0233 · Barranquilla', 'Satisfacción 5'], ['Muestra ilustrativa', '']];
+      case 'fleg': return o.map((x) => [short(x.name), `Ley 1581: ${x.auth}`]);
+      case 'oper': case 'fcar': case 'bdo': case 'uni': return o.map((x) => [short(x.name), x.legal === 'Activo' ? x.cat : x.legal]);
+      case 'web': case 'js': case 'tur': return pr.map((x) => [x.name, short(x.op)]);
+      case 'plan': case 'intra': return [['Plan de Desarrollo Turístico', 'Documento'], ['Calendario de eventos 2027', 'Documento'], ['Actas de comité', 'Carpeta Drive']];
+      case 'pers': return [['Actualiza catálogo y soportes', 'Drive y AppSheet']];
+      default: return [];
+    }
+  }
+  function flows(id) {
+    const live = (e) => e.l <= S.stage && S.stage <= e.h;
+    const inn = [...new Set(EDGES.filter((e) => e.b === id && live(e)).map((e) => flat(lab(NB[e.a]))))];
+    const out = [...new Set(EDGES.filter((e) => e.a === id && live(e)).map((e) => flat(lab(NB[e.b]))))];
+    return (inn.length ? `<li>Recibe de: ${esc(inn.join(', '))}</li>` : '') + (out.length ? `<li>Envía a: ${esc(out.join(', '))}</li>` : '');
+  }
+  function recs(n) {
+    return TOOLS_MAP.filter((t) => n.m.some((k) => norm(t.n).includes(k))).map((t) => {
+      const u = safeUrl(t.url);
+      return `<div class="rec"><b>${esc(t.n)}</b><span class="t">${esc(t.k)}</span>${u ? `<br><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Abrir herramienta ↗</a>` : ''}</div>`;
+    }).join('');
+  }
+  function paintDrawer() {
+    const n = NB[S.sel]; if (!n) return;
+    const rc = recs(n), sm = sample(n.id);
+    body.innerHTML = `<p class="code">${esc(n.code)} · Etapa ${S.stage}</p><h3>${esc(flat(lab(n)))}</h3><p style="margin-top:8px">${esc(desc(n))}</p>
+      <h4>Flujo en esta etapa</h4><ul>${flows(n.id) || '<li>Sin flujos activos</li>'}</ul>
+      ${rc ? `<h4>Herramienta vinculada</h4>${rc}` : ''}
+      ${sm.length ? `<h4>${n.id === 'tab' ? 'Indicadores en vivo' : 'Datos sincronizados'}</h4>${sm.map((x) => ln(x[0], x[1])).join('')}` : ''}`;
+  }
+  function select(id) {
+    const n = NB[id]; if (!n) return;
+    if (S.stage < n.l) { onStageRequest(n.l); setStage(n.l); }
+    S.sel = id; paintDrawer();
+    drawer.classList.add('open'); drawer.scrollTop = 0; stage.invalidate();
+  }
+  function closeDrawer() { drawer.classList.remove('open'); }
+  $('#drawerX').addEventListener('click', () => { S.sel = null; closeDrawer(); stage.invalidate(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) { S.sel = null; closeDrawer(); stage.invalidate(); } });
+
+  const bar = $('#s5bar'), cap = $('#s5cap');
+  bar.innerHTML = `<div class="grp" role="group" aria-label="Etapas">${STAGES.map((s, i) => `<button class="chipb" type="button" data-stage="${i + 1}" aria-pressed="false">${i + 1} · ${esc(s[0])}</button>`).join('')}</div>
+    <span class="sp"></span><div class="grp" role="group" aria-label="Filtrar por actor">${FILTERS.map((f) => `<button class="chipb f" type="button" data-filter="${esc(f)}" aria-pressed="${f === 'ALL'}">${f === 'ALL' ? 'Todos' : esc(f)}</button>`).join('')}</div>`;
+  bar.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-stage]'), f = e.target.closest('[data-filter]');
+    if (s) { const n = +s.dataset.stage; if (!onStageRequest(n)) setStage(n); }
+    if (f) { S.filter = f.dataset.filter; $$('[data-filter]', bar).forEach((b) => b.setAttribute('aria-pressed', b === f)); stage.invalidate(); }
+  });
+  let capT = 0;
+  function paintCaption(animate) {
+    const [t, d] = STAGES[S.stage - 1];
+    const write = () => { cap.innerHTML = `<b>${esc(t)}</b><p>${esc(d)}</p>`; cap.classList.remove('swap'); };
+    if (!animate || RM) { write(); return; }
+    cap.classList.add('swap'); clearTimeout(capT); capT = setTimeout(write, 140);
+  }
+  function setStage(n) {
+    n = clamp(n, 1, MAX_STAGE); if (n === S.stage && cap.innerHTML) return;
+    S.stage = n;
+    $$('[data-stage]', bar).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.stage === n));
+    if (S.sel && !vis(NB[S.sel])) { S.sel = null; closeDrawer(); } else if (S.sel) paintDrawer();
+    paintCaption(true); stage.invalidate();
+  }
+  S.stage = 0; setStage(1);
+  return Object.freeze({ setStage, setData(d) { S.data = d; if (S.sel) paintDrawer(); } });
+}
+
+/* =====================================================================
    12. DIÁLOGOS (video DTI y hoja de ruta)
    ===================================================================== */
 function createDialog(dlg, { onOpen, onClose } = {}) {
@@ -1407,6 +1654,7 @@ const DECK = Object.freeze([
   { sel: '#sP', label: 'Lo que Internet no ve', flow: true },
   { sel: '#sT', label: 'Esto ya existe', pan: true },
   { sel: '#sO', label: 'El primer paso', flow: true },
+  { sel: '#s5', label: 'Por capas, no de golpe', at: [1 / 6, .5, 5 / 6] },
   { sel: '#sSI', label: 'Un sistema, tres miradas', flow: true },
   { sel: '#s3', label: 'Arrancar cuesta una jornada', at: MEET_STEPS.map((_, i) => i === MEET_STEPS.length - 1 ? .97 : (MEET_BOUNDS[i] + MEET_BOUNDS[i + 1]) / 2) },
   { sel: '#sN', label: 'Puertas en el territorio', at: [0, .28, .51, .75] },
@@ -1446,7 +1694,8 @@ function createDeck(moving) {
   }
   const getStops = () => (stops ||= compute());
   const invalidate = () => { stops = null; paint(); };
-  const where = () => (window.__lenis ? window.__lenis.targetScroll : window.scrollY);
+  // Posición real salvo durante una animación de Lenis (su objetivo interno puede desfasarse si la página se desplaza sola)
+  const where = () => { const L = window.__lenis; return L && L.isScrolling ? L.targetScroll : window.scrollY; };
 
   function scrollToY(y) {
     if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.15, easing: easeInOut, force: true });
@@ -1489,7 +1738,7 @@ function createDeck(moving) {
     document.addEventListener('fullscreenchange', () => fs.setAttribute('aria-label', document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'));
   } else { fs.hidden = true; $('.deck-sep').hidden = true; }
 
-  const typing = (t) => t instanceof Element && !!t.closest('input,textarea,select,[contenteditable="true"],[role="tablist"]');
+  const typing = (t) => t instanceof Element && !!t.closest('input,textarea,select,[contenteditable="true"],[role="tablist"],.drawer.open');
   function onKey(k, shift) {
     if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !shift)) go(1);
     else if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && shift)) go(-1);
@@ -1531,8 +1780,12 @@ function createDeck(moving) {
   const meeting = createMeeting($('#meetCv'));
   const meetUI = createMeetingUI(meeting, makeScroller('#s3'));
 
+  const s5Scroller = makeScroller('#s5');
+  const graph = createGraph({ onStageRequest(n) { const go = s5Scroller(); if (!go) return false; go((n - .5) / MAX_STAGE); return true; } });
+
   const moving = setupMotion({ hero, meetUI, totems });
   createDeck(moving);
+  if (moving) ScrollTrigger.create({ trigger: '#s5', start: 'top top', end: 'bottom bottom', onUpdate: (st) => graph.setStage(1 + Math.min(MAX_STAGE - 1, Math.floor(st.progress * MAX_STAGE))) });
   // Precarga de medios: tras la carga inicial, todas las imágenes pasan a carga inmediata
   const warm = () => { $$('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; }); $$('video[preload="metadata"]').forEach((v) => { v.preload = 'auto'; }); };
   if (document.readyState === 'complete') setTimeout(warm, 300); else addEventListener('load', () => setTimeout(warm, 300), { once: true });
@@ -1560,7 +1813,7 @@ function createDeck(moving) {
   store.sub((s) => {
     syncBtn.dataset.s = s.status; syncTx.textContent = s.label;
     if (s.ops !== lastOps) { lastOps = s.ops; hero.setOperators(s.ops); meetUI.setOperators(s.ops); }
-    gallery.render(s); totems.render(s);
+    gallery.render(s); totems.render(s); graph.setData(s);
     if (moving) ScrollTrigger.refresh();
   });
   if (!moving) meetUI.update(1);
