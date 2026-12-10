@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(window.parent!==window)document.documentElement.classList.add('embed')</script>
 <title>Sistema de Información · CORPTUR</title>
 <style>
 :root{--bg:#07161a;--bg2:#0e2a2b;--teal:#2fbf8a;--amber:#f2b04a;--coral:#e8825f;--cafe:#c58a55;--blue:#5fb4e8;--water:#3aa7c9;--ink:#e9f2ee;--soft:#93b0aa;--line:rgba(190,235,220,.14);--f:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--fd:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif}
@@ -147,6 +148,17 @@ body.pop .cats{right:376px}
 #fm button[aria-checked=true],#fm button[aria-checked=true]:hover{background:transparent;color:#fff}
 #panel{transition:transform .6s cubic-bezier(.22,.8,.24,1)}
 @media(prefers-reduced-motion:reduce){#panel{transition:none}}
+/* v4: embebida en el pitch y controles siempre visibles
+   - Dentro del pitch se ajusta al alto del marco (sin el mínimo de 560px que recortaba la parte inferior).
+   - Controles en una fila: acercar, alejar, vista 3D y vista aérea con texto. */
+html.embed,html.embed body{min-height:0}
+#zc{flex-direction:row;align-items:center;flex-wrap:wrap;max-width:calc(100% - 28px)}
+#zc .b.zl{width:auto;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+#zc .b.zl span{font-size:18px;line-height:1}
+#zc .b{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}
+#zc .b:active{transform:scale(.97)}
+body.pop #zc{max-width:calc(100% - 400px)}
+@media(max-width:720px){#zc .b{width:40px;height:40px}#zc .b.zl{padding:0 12px;font-size:13px}body.pop #zc{opacity:0;pointer-events:none}}
 </style>
 </head>
 <body class="landing">
@@ -160,7 +172,7 @@ body.pop .cats{right:376px}
 <main id="main"><canvas id="cv" aria-label="Diagrama interactivo del sistema de información"></canvas><div id="land"><div class="em"><i>❦</i><h1>CORPTUR</h1><small>Sierra, agua y territorio</small></div><div class="hn">Arrastra para mover</div>
   <svg id="cmp" viewBox="0 0 64 64" fill="none" stroke="#f5f2e9" stroke-width="1.2" aria-hidden="true"><circle cx="32" cy="32" r="29" opacity=".6"/><g id="cmpn" style="transform-origin:32px 32px"><path d="M32 8l5 24h-10z" fill="#d9a043" stroke="none"/><path d="M32 56l-5-24h10z" fill="#f5f2e9" stroke="none" opacity=".6"/></g><text x="32" y="6" font-size="7" fill="#f5f2e9" stroke="none" text-anchor="middle">N</text></svg>
   <button id="enter" type="button">Explorar el ecosistema</button></div>
-  <div id="tip"></div><div id="zc"><button class="b" id="zi" aria-label="Acercar">＋</button><button class="b" id="zo" aria-label="Alejar">－</button><button class="b" id="zr" aria-label="Vista Home 3D" title="Vista Home 3D">⌂</button><button class="b" id="za" aria-label="Vista aérea 2D" title="Vista aérea 2D">🗺</button></div><aside id="panel" aria-live="polite"><button class="b" id="px" aria-label="Cerrar">✕</button><div id="pc"></div></aside></main>
+  <div id="tip"></div><div id="zc"><button class="b" id="zi" aria-label="Acercar">＋</button><button class="b" id="zo" aria-label="Alejar">－</button><button class="b zl" id="zr" aria-label="Vista 3D" title="Vista 3D"><span aria-hidden="true">⌂</span>Vista 3D</button><button class="b zl" id="za" aria-label="Vista aérea, desde arriba" title="Vista aérea, desde arriba"><span aria-hidden="true">🗺</span>Vista aérea</button></div><aside id="panel" aria-live="polite"><button class="b" id="px" aria-label="Cerrar">✕</button><div id="pc"></div></aside></main>
 
 <script src="../vendor/three.r128.min.js"></script>
 <script src="../vendor/gsap.min.js"></script>
