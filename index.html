@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CORPTUR · Propuesta al Señor Alcalde: Destino Turístico Inteligente</title>
+<meta name="description" content="Sistema de Información Turístico CORPTUR: gobernanza con datos vivos para convertir a Manaure en Destino Turístico Inteligente.">
+<meta name="theme-color" content="#0f1511">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/totem-mirador.webp">
+<!--
+  Reading this as: Interactive scrollytelling executive pitch for a Municipal Mayor and public cabinet,
+  with an institutional dark-tech & territorial precision language, leaning toward native CSS +
+  GSAP ScrollTrigger + Lenis + Three.js territorial twin + interactive 2D Data Flow Canvas.
+  DESIGN_VARIANCE: 7 · MOTION_INTENSITY: 9 · VISUAL_DENSITY: 4
+  Radios: botones y chips en pill, superficies y fotos en 16px, celdas de datos en 10px.
+  Librerías locales en vendor/ (funciona sin internet). Medios reales de Manaure en media/ (v12, carpeta Fotos).
+-->
+<style>
+:root{
+  --bg:#0f1511; --bg-2:#1a221b; --bg-3:#212a21;
+  --teal:#ef7f2c; --teal-2:#f5a35f; --amber:#e4c48c;
+  --ink:#f4ecdc; --soft:#b8ad97; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.2);
+  --on-teal:#2b1203; --on-amber:#2a1c02;
+  --green:#7cc48f; --forest:#2f5a3c; --wood:#4a3020;
+  --f-sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --r-pill:999px; --r-surface:16px; --r-cell:10px;
+  --nav-h:60px;
+  /* Capas z: 1 contenido, 5 drawer, 20 nav, 30 progreso, diálogos nativos encima */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html:not(.lenis){scroll-behavior:smooth}}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:clip}
+body{font-family:var(--f-sans);color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+.mono{font-family:var(--f-mono);font-feature-settings:"zero" 1}
+.wrap{width:100%;max-width:1360px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+
+/* ---------- Progreso de lectura (CSS scroll-driven) ---------- */
+.progress{position:fixed;left:0;right:0;top:0;height:2px;background:var(--teal);transform-origin:0 50%;transform:scaleX(0);z-index:30;pointer-events:none}
+@supports (animation-timeline:scroll()){
+  .progress{animation:read linear both;animation-timeline:scroll(root)}
+  @keyframes read{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@supports not (animation-timeline:scroll()){.progress{display:none}}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:20;display:flex;align-items:center;background:linear-gradient(180deg,rgba(15,21,17,.92),rgba(15,21,17,0))}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-weight:800;letter-spacing:-.02em;font-size:17px}
+.brand span{font-size:13px;color:var(--soft)}
+.sync{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:rgba(26,34,27,.7);color:var(--soft);font:500 12px var(--f-mono);cursor:pointer;transition:transform 160ms var(--ease-out),border-color 200ms var(--ease-out)}
+.sync:active{transform:scale(.97)}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--soft)}
+.sync[data-s="ok"] i{background:var(--green)}
+.sync[data-s="partial"] i,.sync[data-s="loading"] i{background:var(--amber)}
+.sync[data-s="offline"] i{background:#ff8a7a}
+@media (prefers-reduced-motion:no-preference){.sync[data-s="loading"] i{animation:blink 1s steps(2,jump-none) infinite}@keyframes blink{50%{opacity:.25}}}
+@media (max-width:560px){.brand span{display:none}}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:var(--r-pill);border:1px solid transparent;font:700 15px var(--f-sans);letter-spacing:-.005em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform 160ms var(--ease-out),background-color 200ms var(--ease-out),border-color 200ms var(--ease-out),color 200ms var(--ease-out)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--teal);color:var(--on-teal)}
+.btn-ghost{background:rgba(15,21,17,.45);color:var(--ink);border-color:var(--line-2);backdrop-filter:blur(8px)}
+.btn-amber{background:var(--amber);color:var(--on-amber)}
+.btn svg{width:18px;height:18px}
+.chipb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:600 13px var(--f-sans);cursor:pointer;text-decoration:none;transition:transform 160ms var(--ease-out),background-color 180ms var(--ease-out),border-color 180ms var(--ease-out),color 180ms var(--ease-out)}
+.chipb:active{transform:scale(.97)}
+.chipb[aria-pressed="true"],.chipb[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.chipb.f[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{background:#f59447}
+  .btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.32)}
+  .btn-amber:hover{background:#efd4a4}
+  .chipb:hover:not([aria-pressed="true"]):not([aria-selected="true"]){background:rgba(255,255,255,.08);border-color:var(--line-2)}
+  .sync:hover{border-color:var(--line-2)}
+}
+
+/* ---------- Tipografía ---------- */
+.eyebrow{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.2em;color:var(--amber)}
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(2.1rem,3.5vw,3.5rem)}
+h1 .l2{display:block}
+h2{font-size:clamp(2rem,3.8vw,3.3rem)}
+h3{font-size:clamp(1.2rem,1.6vw,1.45rem);letter-spacing:-.02em;line-height:1.15}
+.lede{font-size:clamp(1.05rem,1.35vw,1.22rem);color:#d2c7b2;max-width:48ch;line-height:1.55}
+.body{color:var(--soft);max-width:60ch;line-height:1.6}
+.accent{color:var(--teal)}
+
+/* ---------- Pistas de scroll (sticky) ---------- */
+.track{position:relative}
+.sticky{position:relative;min-height:100dvh}
+.motion .track{height:var(--track,300dvh)}
+.motion .track > .sticky{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden}
+
+/* ============ ESCENA 1 · HERO + GEMELO 3D ============ */
+#s1{--track:300dvh}
+.s1-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.s1-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.34;transform:scale(1.06);will-change:transform}
+.s1-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 18%,rgba(15,21,17,.72) 46%,rgba(15,21,17,.35) 100%),linear-gradient(0deg,var(--bg) 0%,rgba(15,21,17,0) 40%)}
+.s1-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,13fr);align-items:center;min-height:100dvh;padding-top:calc(var(--nav-h) + 8px);padding-bottom:32px;gap:24px}
+.s1-copy{position:relative;display:grid;gap:56px;z-index:2}
+.s1-layer{display:grid;gap:24px;align-content:center}
+.motion .s1-copy{display:block;min-height:440px}
+.motion .s1-layer{position:absolute;inset:0}
+.s1-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.s1-quote{font-size:clamp(1.55rem,2.5vw,2.25rem);font-weight:700;letter-spacing:-.022em;line-height:1.22;text-wrap:pretty}
+.s1-quote em{font-style:italic;color:var(--teal);padding-bottom:2px}
+.pillars{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.pillars li{font:500 13px var(--f-mono);padding:7px 12px;border-radius:var(--r-pill);border:1px solid rgba(239,127,44,.35);color:var(--teal-2);background:rgba(15,21,17,.6)}
+.s1-art{position:relative;height:min(80dvh,740px);min-height:380px}
+.s1-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s1-art #heroGl{-webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 50% 52%,#000 58%,transparent 100%)}
+.s1-legend{position:absolute;right:6px;bottom:4px;display:flex;gap:18px;font:500 12px var(--f-mono);color:var(--soft)}
+.s1-legend span{display:inline-flex;align-items:center;gap:6px}
+.s1-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media (max-width:900px){
+  .s1-grid{grid-template-columns:1fr;align-content:start}
+  .s1-art{position:absolute;inset:auto 0 0 0;height:50dvh;min-height:0;opacity:.75;pointer-events:none}
+  .motion .s1-copy{min-height:520px}
+  .s1-legend{display:none}
+}
+
+/* ============ ESCENA 2 · TERRITORIO (galería horizontal) ============ */
+#sT{position:relative;background:var(--bg);overflow:hidden}
+.gal{display:flex;align-items:center;gap:clamp(14px,2vw,28px);height:100dvh;padding:calc(var(--nav-h) + 16px) clamp(20px,4vw,56px) 28px;width:max-content;will-change:transform}
+html:not(.motion) .gal{width:auto;height:auto;min-height:100dvh;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+html:not(.motion) .gp{scroll-snap-align:center}
+.gp{flex:none;display:grid;grid-template-rows:1fr auto;gap:12px;height:min(74dvh,720px)}
+.gp-intro{width:min(520px,82vw);grid-template-rows:auto;align-content:center;gap:22px}
+.gp-intro h2{font-size:clamp(2rem,3.6vw,3.2rem)}
+.gp-media{position:relative;height:100%;aspect-ratio:4/5;border-radius:var(--r-surface);overflow:hidden;background:#1a221b;border:1px solid var(--line)}
+.gp.v .gp-media{aspect-ratio:9/16}
+.gp.sq .gp-media{aspect-ratio:1/1}
+.gp.wd .gp-media{aspect-ratio:4/3}
+.gp-media img,.gp-media video{position:absolute;top:-2%;left:-8%;width:116%;max-width:none;height:104%;object-fit:cover;will-change:transform}
+.gp figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:100%}
+.gp figcaption b{font-size:15px;letter-spacing:-.01em;line-height:1.25}
+.gp figcaption small{display:block;font:500 12px var(--f-mono);color:var(--soft);margin-top:2px}
+.gp figcaption a{font:600 12.5px var(--f-mono);color:var(--teal);text-decoration:none;white-space:nowrap;padding:4px 0}
+@media (hover:hover) and (pointer:fine){.gp figcaption a:hover{text-decoration:underline;text-underline-offset:3px}}
+.gp-birds{width:min(440px,80vw);grid-template-rows:1fr auto}
+.birds{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr;gap:10px;height:100%}
+.birds figure{position:relative;border-radius:var(--r-cell);overflow:hidden;border:1px solid var(--line);background:#1a221b}
+.birds figure:first-child{grid-row:1/3}
+.birds img{width:100%;height:100%;object-fit:cover}
+.birds figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font:600 12px var(--f-sans);background:linear-gradient(0deg,rgba(15,21,17,.9),transparent)}
+.play{display:inline-flex;align-items:center;gap:8px}
+.gp-ig{width:min(560px,86vw);grid-template-rows:auto;align-content:center;gap:18px}
+.gp-ig h3{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+.handles{display:flex;flex-wrap:wrap;gap:8px}
+.handles a{font:500 12.5px var(--f-mono)}
+@media (max-width:900px){.gp{height:62dvh}.gp-media{border-radius:12px}}
+
+/* ============ ESCENA 2B · RED DE TÓTEMS NFC ============ */
+#sN{--track:420dvh;background:radial-gradient(70% 60% at 80% 40%,rgba(47,90,60,.35),transparent 70%),var(--bg)}
+.sn-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:100dvh;padding-top:calc(var(--nav-h) + 12px);padding-bottom:28px}
+.sn-side{display:grid;gap:22px;align-content:center}
+.sn-side h2{font-size:clamp(1.9rem,3.2vw,2.8rem)}
+.sn-copy{position:relative;display:grid;gap:28px}
+.motion .sn-copy{display:block;min-height:190px}
+.sn-step{display:grid;gap:10px}
+.motion .sn-step{position:absolute;inset:0}
+.sn-step .tag{font:600 12.5px var(--f-mono);color:var(--teal-2)}
+.sn-step h3{font-size:clamp(1.3rem,1.9vw,1.6rem)}
+.sn-step p{color:var(--soft);max-width:44ch}
+.sn-dots{display:flex;gap:6px}
+.sn-dots i{width:22px;height:3px;border-radius:2px;background:var(--line-2);transform-origin:left;transition:background-color 240ms var(--ease-out)}
+.sn-dots i.on{background:var(--teal)}
+.sn-live{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 16px;border-radius:var(--r-cell);border:1px solid rgba(239,127,44,.35);background:rgba(74,48,32,.35);max-width:420px}
+.sn-live .nfc{grid-row:1/3;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--on-teal);font:700 11px var(--f-mono)}
+.sn-live b{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums}
+.sn-live small{font:500 12px var(--f-mono);color:var(--soft)}
+.sn-stage{position:relative;height:min(80dvh,720px);min-height:380px}
+.sn-photo{position:absolute;inset:0;margin:0;border-radius:var(--r-surface);overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.sn-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.sn-photo figcaption{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:var(--r-pill);background:rgba(15,21,17,.78);border:1px solid var(--line);font:500 12.5px var(--f-mono);color:var(--ink);backdrop-filter:blur(6px)}
+.sn-photo figcaption i{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.sn-pulse{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:3px solid var(--teal);box-shadow:0 0 24px rgba(239,127,44,.55),inset 0 0 18px rgba(239,127,44,.35);pointer-events:none;opacity:0;z-index:2}
+@media (prefers-reduced-motion:no-preference){.sn-pulse.on{animation:nfc 1.8s var(--ease-out) infinite}@keyframes nfc{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6);opacity:0}}}
+html:not(.motion) .sn-stage{height:auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html:not(.motion) .sn-photo{position:relative;aspect-ratio:4/5}
+@media (max-width:900px){
+  .sn-grid{grid-template-columns:1fr;align-content:start;gap:14px}
+  .sn-stage{height:44dvh;min-height:280px}
+  .motion .sn-copy{min-height:170px}
+  .sn-side h2{font-size:1.5rem}
+  .sn-live{display:none}
+}
+
+/* ============ ESCENA 3 · ICEBERG ============ */
+#s2{position:relative;background:linear-gradient(180deg,var(--bg) 0%,#121a14 100%)}
+.s2-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:100dvh;padding-top:calc(var(--nav-h) + 12px);padding-bottom:28px}
+.s2-copy{position:relative;display:grid;gap:40px}
+.motion .s2-copy{display:block;min-height:360px}
+.ice-copy{display:grid;gap:18px;align-content:center}
+.motion .ice-copy{position:absolute;inset:0}
+.ice-copy .tag{font:500 13px var(--f-mono);color:var(--teal-2)}
+.ice-copy .tag.amber{color:var(--amber)}
+.ice-key{font-size:clamp(1.35rem,2.1vw,1.85rem);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.ice-window{position:relative;height:min(80dvh,720px);border-radius:var(--r-surface);border:1px solid var(--line);overflow:hidden;background:#151c16}
+html:not(.motion) .ice-window{height:auto}
+html:not(.motion) .ice-stage{position:relative;height:auto}
+html:not(.motion) .ice-surface,html:not(.motion) .ice-depth{position:relative;height:auto;min-height:420px}
+html:not(.motion) .waterline{position:relative;top:0}
+.ice-stage{position:absolute;left:0;right:0;top:0;height:200%;will-change:transform}
+.ice-surface,.ice-depth{position:absolute;left:0;right:0;height:50%;padding:clamp(16px,2.2vw,28px)}
+.ice-surface{top:0;background:radial-gradient(120% 90% at 70% 0%,rgba(228,196,140,.14),transparent 60%),linear-gradient(180deg,#3a2a1c,#2a1e15)}
+.ice-depth{top:50%;background:radial-gradient(90% 70% at 30% 100%,rgba(239,127,44,.16),transparent 70%),linear-gradient(180deg,#141b15,#0c120e)}
+.waterline{position:absolute;left:0;right:0;top:50%;height:0;border-top:1px dashed rgba(245,163,95,.55);z-index:2}
+.waterline span{position:absolute;right:14px;top:-26px;font:500 12px var(--f-mono);color:var(--teal-2);background:#1a221b;padding:3px 9px;border-radius:var(--r-pill);border:1px solid rgba(245,163,95,.35)}
+.portal{height:100%;display:grid;grid-template-rows:auto auto 1fr;gap:14px}
+.portal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:var(--r-pill);background:rgba(15,21,17,.55);border:1px solid var(--line)}
+.portal-bar b{font-weight:800;letter-spacing:-.02em}
+.portal-bar span{font:500 12px var(--f-mono);color:var(--soft)}
+.portal h3{font-size:clamp(1.4rem,2.2vw,2rem)}
+.portal-cards{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.pcard{position:relative;border-radius:var(--r-cell);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;border:1px solid var(--line);min-height:150px;overflow:hidden;isolation:isolate}
+.pcard:first-child{grid-row:1/3}
+.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pcard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(15,21,17,.92) 8%,rgba(15,21,17,.15) 62%)}
+.pcard b{font-size:15px;line-height:1.25}
+.pcard small{font:500 12px var(--f-mono);color:#e6dcc8}
+.machine{height:100%;display:grid;grid-template-rows:auto 1fr 1fr;gap:14px;padding-top:28px}
+.machine-head{font:500 13px var(--f-mono);color:var(--soft)}
+.mblock{border-radius:var(--r-cell);border:1px solid rgba(239,127,44,.3);background:rgba(15,21,17,.6);padding:14px 16px;display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:0;overflow:hidden}
+.mblock.gov{border-color:rgba(228,196,140,.35)}
+.mblock header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mblock header b{font-size:15px}
+.mblock header span{font:500 12px var(--f-mono);color:var(--soft)}
+.mtable{font:400 12.5px var(--f-mono);display:grid;gap:2px;align-content:start;overflow:hidden}
+.mrow{display:grid;grid-template-columns:1.6fr 1.1fr .8fr;gap:10px;padding:5px 0;color:#ddd2bd}
+.mrow + .mrow{border-top:1px solid rgba(255,255,255,.06)}
+.mrow.h{color:var(--soft)}
+.mrow > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-ok{color:var(--green)}.st-rev{color:var(--amber)}.st-off{color:#ff8a7a}
+.ice-meter{position:absolute;left:14px;bottom:14px;z-index:3;font:500 12px var(--f-mono);color:var(--ink);background:rgba(15,21,17,.75);border:1px solid var(--line);padding:5px 11px;border-radius:var(--r-pill);display:grid}
+.ice-meter span{grid-area:1/1}
+html:not(.motion) .ice-meter{display:none}
+@media (max-width:900px){
+  .s2-grid{grid-template-columns:1fr;align-content:center;gap:16px}
+  .motion .s2-copy{min-height:250px}
+  .ice-window{height:52dvh}
+  .ice-key{font-size:1.15rem}
+}
+
+/* ============ ESCENA 4 · REUNIÓN UNIFICADA ============ */
+#s3{--track:460dvh;background:#121a14}
+.s3-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);min-height:100dvh;align-items:center;padding-top:calc(var(--nav-h) + 8px);padding-bottom:24px}
+.s3-side{display:grid;gap:22px;align-content:center}
+.s3-side h2{font-size:clamp(1.8rem,3vw,2.6rem)}
+.steps{list-style:none;display:grid;gap:4px}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:22px 1fr;gap:10px;width:100%;padding:9px 12px;border-radius:var(--r-cell);cursor:pointer;color:var(--soft);font:600 14.5px var(--f-sans);transition:transform 160ms var(--ease-out),background-color 200ms var(--ease-out),color 200ms var(--ease-out)}
+.steps button:active{transform:scale(.97)}
+.steps button span:first-child{font:500 12px var(--f-mono);padding-top:2px}
+.steps button[aria-current="step"]{background:rgba(239,127,44,.1);color:var(--ink)}
+.steps button[aria-current="step"] span:first-child{color:var(--teal)}
+.steps button:focus-visible{outline:2px solid var(--amber)}
+@media (hover:hover) and (pointer:fine){.steps button:hover{color:var(--ink)}}
+.s3-detail{min-height:96px;transition:filter 220ms var(--ease-out),opacity 220ms var(--ease-out)}
+.s3-detail p{color:#ddd2bd;max-width:44ch}
+.swap{filter:blur(2px);opacity:.35}
+.s3-stage{position:relative;height:min(80dvh,700px);min-height:380px;border-radius:var(--r-surface);border:1px solid var(--line);background:radial-gradient(80% 70% at 30% 50%,rgba(239,127,44,.07),transparent 70%),#141b15;overflow:hidden}
+.s3-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.readout{position:absolute;left:14px;right:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;z-index:2;pointer-events:none}
+.readout div{display:grid;gap:1px;padding:8px 12px;border-radius:var(--r-cell);background:rgba(15,21,17,.78);border:1px solid var(--line);min-width:132px}
+.readout small{font:500 11.5px var(--f-mono);color:var(--soft)}
+.readout b{font:600 17px var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.readout b.t{color:var(--teal)}.readout b.a{color:var(--amber)}
+.s3-note{position:absolute;right:14px;bottom:12px;font:400 11.5px var(--f-mono);color:var(--soft);z-index:2}
+@media (max-width:900px){
+  .s3-grid{grid-template-columns:1fr;align-content:start;gap:14px}
+  .steps{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}
+  .steps button{grid-template-columns:auto auto;white-space:nowrap}
+  .s3-stage{height:46dvh;min-height:300px}
+  .s3-side h2{font-size:1.55rem}
+  .readout div{min-width:0}
+  .readout b{font-size:14px}
+}
+
+/* ============ ESCENA 5 · BENTO ============ */
+#s4{padding:clamp(80px,12vh,140px) 0}
+.s4-head{display:grid;gap:16px;margin-bottom:clamp(28px,4vw,48px);max-width:820px}
+.bento{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.cell{position:relative;border-radius:var(--r-surface);border:1px solid var(--line);padding:clamp(20px,2.4vw,32px);overflow:hidden;min-height:340px;display:grid;align-content:space-between;gap:24px;isolation:isolate}
+.cell-1{background:radial-gradient(70% 90% at 100% 0%,rgba(239,127,44,.22),transparent 60%),linear-gradient(180deg,#1e2a1f,#172119)}
+.cell-1::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.cell-2{background:#1a221b}
+.cell-2 .cell-photo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.22}
+.cell-2::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(200deg,rgba(228,196,140,.14),rgba(26,34,27,.9) 55%)}
+.cell-3{grid-column:1/-1;background:#131a14;min-height:0}
+.big{font:600 clamp(3.4rem,6vw,5.4rem)/.9 var(--f-mono);letter-spacing:-.04em;color:var(--teal)}
+.cell-2 .big{color:var(--amber)}
+.cell h3{margin-top:10px}
+.cell p{color:var(--soft);max-width:48ch;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{padding:12px 14px;border-radius:var(--r-cell);background:rgba(15,21,17,.55);border:1px solid var(--line)}
+.kpi b{display:block;font:600 clamp(1.4rem,2.2vw,1.9rem) var(--f-mono);font-variant-numeric:tabular-nums}
+.kpi small{font:500 12px var(--f-mono);color:var(--soft)}
+.kpi.warn b{color:var(--amber)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tabpanels{display:grid;margin-top:14px}
+.tabpanel{grid-area:1/1;clip-path:inset(0 0 0 100%);opacity:0;transition:clip-path 240ms var(--ease-out),opacity 200ms var(--ease-out);visibility:hidden}
+.tabpanel.on{clip-path:inset(0 0 0 0);opacity:1;visibility:visible}
+.tabpanel ul{list-style:none;display:grid;gap:8px}
+.tabpanel li{display:grid;grid-template-columns:16px 1fr;gap:8px;color:#e0d6c2;font-size:14.5px;line-height:1.45}
+.tabpanel li::before{content:"";width:6px;height:6px;margin-top:8px;border-radius:2px;background:var(--amber)}
+.tools-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:6px;padding-top:22px;overflow:hidden}
+.rail::before{content:"";position:absolute;left:0;right:0;top:8px;height:1px;background:rgba(239,127,44,.35)}
+.rail-pulse{position:absolute;left:0;top:4px;width:100%;height:9px;pointer-events:none;background:radial-gradient(9px 5px at 0% 50%,var(--teal),transparent);transform:translateX(-5%)}
+@media (prefers-reduced-motion:no-preference){.rail-pulse{animation:runp 5.2s var(--ease-in-out) infinite}@keyframes runp{from{transform:translateX(-5%)}to{transform:translateX(100%)}}}
+.tool{position:relative;display:grid;gap:6px;align-content:start;padding:14px 12px;border-radius:var(--r-cell);border:1px solid var(--line);background:rgba(255,255,255,.025);text-decoration:none;min-height:126px;transition:transform 160ms var(--ease-out),border-color 200ms var(--ease-out),background-color 200ms var(--ease-out)}
+.tool::before{content:"";position:absolute;top:-18px;left:16px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+a.tool:active{transform:scale(.97)}
+.tool small{font:500 12px var(--f-mono);color:var(--soft)}
+.tool b{font-size:14px;line-height:1.25}
+.tool em{font-style:normal;font:500 12px var(--f-mono);color:var(--teal-2);margin-top:auto}
+.tool em.na{color:var(--soft)}
+@media (hover:hover) and (pointer:fine){a.tool:hover{border-color:rgba(239,127,44,.55);background:rgba(239,127,44,.06)}}
+@media (max-width:1100px){.rail{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:0}.rail::before,.rail-pulse,.tool::before{display:none}}
+@media (max-width:900px){.bento{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-height:0}}
+@media (max-width:560px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ============ ESCENA 6 · ARQUITECTURA ============ */
+#s5{--track:330dvh;background:linear-gradient(180deg,var(--bg),#121a14 40%,var(--bg))}
+.s5-shell{display:grid;grid-template-rows:auto auto 1fr;min-height:100dvh;padding-top:calc(var(--nav-h) + 4px)}
+.motion #s5 .s5-shell{height:100dvh}
+.s5-top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-bottom:12px}
+.s5-top h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+.s5-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.s5-bar .sp{flex:1}
+.s5-bar .grp{display:flex;flex-wrap:wrap;gap:6px}
+.s5-main{position:relative;min-height:440px}
+.s5-main canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.s5-cap{position:absolute;left:0;top:14px;max-width:min(420px,60%);z-index:2;pointer-events:none;transition:filter 220ms var(--ease-out),opacity 220ms var(--ease-out)}
+.s5-cap b{display:block;font-size:17px;letter-spacing:-.015em;margin-bottom:4px}
+.s5-cap p{font-size:13.5px;color:var(--soft);line-height:1.5}
+.drawer{position:absolute;top:10px;right:0;bottom:10px;width:min(380px,92%);z-index:5;background:rgba(24,30,24,.97);border:1px solid var(--line);border-radius:var(--r-surface);padding:20px;overflow-y:auto;overscroll-behavior:contain;transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform 260ms var(--ease-drawer),visibility 0s linear 260ms}
+.drawer.open{transform:none;visibility:visible;transition:transform 260ms var(--ease-drawer),visibility 0s}
+.drawer .x{position:absolute;top:12px;right:12px;width:36px;height:36px;padding:0;justify-content:center}
+.drawer h3{padding-right:44px;font-size:1.25rem}
+.drawer .code{font:600 12px var(--f-mono);color:var(--teal);margin-bottom:6px}
+.drawer h4{font:600 13px var(--f-sans);color:var(--amber);margin:18px 0 8px}
+.drawer p,.drawer li{font-size:14px;color:#ddd2bd;line-height:1.5}
+.drawer ul{padding-left:18px;display:grid;gap:4px}
+.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--f-mono);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ln span:last-child{color:var(--teal);text-align:right}
+.rec{border:1px solid var(--line);border-radius:var(--r-cell);padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.rec b{display:block;font-size:14px}
+.rec .t{display:inline-block;font:500 11.5px var(--f-mono);color:var(--teal-2);margin:4px 8px 0 0}
+.rec a{display:inline-block;margin-top:6px;font:600 13px var(--f-sans);color:var(--teal);text-underline-offset:3px}
+@media (max-width:900px){
+  .drawer{top:auto;left:0;right:0;bottom:0;width:100%;max-height:62%;transform:translateY(calc(100% + 24px))}
+  .s5-cap{max-width:100%;position:relative;top:0;padding:10px 0}
+  .s5-main{min-height:360px}
+  .s5-bar .sp{display:none}
+}
+
+/* ============ ESCENA 7 · CIERRE ============ */
+#s6{padding:clamp(96px,16vh,180px) 0 72px;position:relative;overflow:hidden;isolation:isolate}
+.s6-bg{position:absolute;inset:0;z-index:-1}
+.s6-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:.3}
+.s6-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0%,rgba(15,21,17,.7) 40%,var(--bg) 100%)}
+.s6-inner{position:relative;display:grid;gap:40px;justify-items:center;text-align:center}
+.s6-inner h2{max-width:18ch;font-size:clamp(2.2rem,4.6vw,4rem)}
+.impact{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;width:100%;text-align:left;border-top:1px solid var(--line)}
+.impact li{display:grid;grid-template-columns:44px 1fr;gap:6px 14px;padding:24px 20px 24px 0}
+.impact li:nth-child(odd){padding-right:32px;border-right:1px solid var(--line)}
+.impact li:nth-child(even){padding-left:32px}
+.impact li:nth-child(n+3){border-top:1px solid var(--line)}
+.impact span{grid-row:1/3;font:600 14px var(--f-mono);color:var(--teal);padding-top:3px}
+.impact b{font-size:1.15rem;letter-spacing:-.015em}
+.impact p{color:#c2b7a1;font-size:15px}
+.reveal{opacity:0;transform:translateY(18px);filter:blur(4px);transition:opacity 600ms var(--ease-out),transform 600ms var(--ease-out),filter 600ms var(--ease-out)}
+.reveal.in{opacity:1;transform:none;filter:none}
+footer{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media (max-width:760px){
+  .impact{grid-template-columns:1fr}
+  .impact li,.impact li:nth-child(odd),.impact li:nth-child(even){padding:20px 0;border-right:0}
+  .impact li:nth-child(n+2){border-top:1px solid var(--line)}
+}
+
+/* ============ Diálogos ============ */
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:none;max-height:none}
+dialog::backdrop{background:rgba(6,9,7,.78);backdrop-filter:blur(6px);opacity:0;transition:opacity 220ms var(--ease-out)}
+dialog.in::backdrop{opacity:1}
+.dlg-video{width:min(1040px,94vw);margin:auto}
+.dlg-video .panel{transform-origin:center;transform:scale(.95);opacity:0;transition:transform 240ms var(--ease-out),opacity 200ms var(--ease-out);background:#1a221b;border:1px solid var(--line);border-radius:var(--r-surface);overflow:hidden}
+.dlg-video.in .panel{transform:scale(1);opacity:1}
+.dlg-video header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 20px}
+.dlg-video header b{font-size:15px}
+.ratio{position:relative;aspect-ratio:16/9;background:#0c120e}
+.ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dlg-road{margin:0 0 0 auto;height:100dvh;width:min(520px,100vw)}
+.dlg-road .panel{height:100%;overflow-y:auto;overscroll-behavior:contain;background:#1a221b;border-left:1px solid var(--line);padding:clamp(22px,3vw,36px);transform:translateX(100%);transition:transform 260ms var(--ease-drawer)}
+.dlg-road.in .panel{transform:none}
+.dlg-road h3{font-size:1.7rem;margin:6px 0 10px;padding-right:44px}
+.x{position:absolute;top:16px;right:16px}
+.road{list-style:none;display:grid;margin-top:26px;position:relative}
+.road::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,var(--amber),var(--teal) 30%,rgba(239,127,44,.15))}
+.road li{position:relative;display:grid;grid-template-columns:32px 1fr;gap:14px;padding:0 0 26px}
+.road li > span{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-mono);background:#1a221b;border:1px solid rgba(239,127,44,.5);color:var(--teal);position:relative}
+.road li:first-child > span{background:var(--amber);color:var(--on-amber);border-color:var(--amber)}
+.road b{display:block;font-size:16px;letter-spacing:-.01em}
+.road small{display:block;font:500 12px var(--f-mono);color:var(--amber);margin:2px 0 4px}
+.road p{color:var(--soft);font-size:14.5px}
+.dlg-road.in .road li{animation:rise 420ms var(--ease-out) both}
+.dlg-road.in .road li:nth-child(2){animation-delay:50ms}.dlg-road.in .road li:nth-child(3){animation-delay:100ms}.dlg-road.in .road li:nth-child(4){animation-delay:150ms}.dlg-road.in .road li:nth-child(5){animation-delay:200ms}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .dlg-video .panel,.dlg-road .panel,.drawer,.tabpanel,.reveal,.s3-detail,.s5-cap{transition-duration:1ms!important}
+  .reveal{opacity:1;transform:none;filter:none}
+  .dlg-road.in .road li{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Encabezado">
+  <div class="wrap">
+    <a class="brand" href="#s1"><b>CORPTUR</b><span>Sistema de Información Turístico</span></a>
+    <button class="sync mono" id="sync" data-s="loading" type="button" title="Resincronizar con Google Sheets"><i aria-hidden="true"></i><span id="syncTx">Sincronizando</span></button>
+  </div>
+</nav>
+
+<main>
+<!-- ============ ESCENA 1 · Hero con gemelo territorial 3D ============ -->
+<section id="s1" class="track" aria-label="Visión de ciudad">
+  <div class="sticky">
+    <div class="s1-bg" aria-hidden="true"><img src="media/totem-mirador.webp" alt="" fetchpriority="high"></div>
+    <div class="wrap s1-grid">
+      <div class="s1-copy">
+        <div class="s1-layer" data-l="0">
+          <p class="eyebrow">Propuesta al Señor Alcalde de Manaure</p>
+          <h1>Un territorio que se ve, <span class="accent l2">se gobierna.</span></h1>
+          <p class="lede">Señor Alcalde: CORPTUR convierte a Manaure en Destino Turístico Inteligente, con datos vivos para decidir con certeza.</p>
+          <div class="s1-cta">
+            <a class="btn btn-primary" href="#sT">Recorrer el sistema</a>
+            <button class="btn btn-ghost" type="button" id="openVideo">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+              Ver referente DTI
+            </button>
+          </div>
+        </div>
+        <div class="s1-layer" data-l="1">
+          <p class="s1-quote">Hoy, toda organización o territorio que no proyecte su realidad física en un modelo digital vivo queda condenado al <em>estancamiento invisible.</em></p>
+          <p class="body">Gobernar el turismo del futuro exige ver el territorio en tiempo real. Con todo respeto, Señor Alcalde, esa es la conversación que proponemos.</p>
+        </div>
+        <div class="s1-layer" data-l="2">
+          <h2>CORPTUR: la gran apuesta de su administración.</h2>
+          <p class="body">No es un trámite. Es la ruta para que Manaure sea Destino Turístico Inteligente, alineado con la Ley 2068 de 2020 y sus estándares.</p>
+          <ul class="pillars" aria-label="Ejes DTI">
+            <li>Gobernanza</li><li>Sostenibilidad</li><li>Tecnología</li><li>Competitividad empresarial</li>
+          </ul>
+        </div>
+      </div>
+      <div class="s1-art">
+        <canvas id="heroGl" role="img" aria-label="Gemelo territorial 3D de la Serranía del Perijá: cada oferente de la hoja aparece como un tótem NFC que se ilumina y se conecta a la Base Unificada"></canvas>
+        <canvas id="heroCv" aria-hidden="true" hidden></canvas>
+        <div class="s1-legend" aria-hidden="true"><span><i style="background:#6f6a5a"></i>Territorio analógico</span><span><i style="background:var(--teal)"></i>Tótem NFC conectado</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 2 · Territorio real (galería horizontal) ============ -->
+<section id="sT" aria-label="Manaure, el territorio">
+  <div class="gal" id="gal"></div>
+</section>
+
+<!-- ============ ESCENA 2B · Red de tótems NFC ============ -->
+<section id="sN" class="track" aria-label="Red de tótems NFC en el territorio">
+  <div class="sticky">
+    <div class="wrap sn-grid">
+      <div class="sn-side">
+        <h2>Una red de tótems que <span class="accent">digitaliza el territorio.</span></h2>
+        <div class="sn-copy" id="snCopy"></div>
+        <div class="sn-dots" id="snDots" aria-hidden="true"></div>
+        <div class="sn-live" aria-live="polite"><span class="nfc">NFC</span><b id="snLive">Oferta verificada en vivo</b><small id="snLiveSub">Lo que ve el turista al acercar su celular</small></div>
+      </div>
+      <div class="sn-stage" id="snStage"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 3 · Iceberg ============ -->
+<section id="s2" aria-label="El efecto iceberg">
+  <div class="wrap s2-grid">
+    <div class="s2-copy">
+      <div class="ice-copy" data-i="0">
+        <p class="tag">Superficie pública</p>
+        <h2>La web es solo la punta visible.</h2>
+        <p class="body">Lo que ve el turista: el portal CORPTUR con un catálogo turístico verificado y siempre al día.</p>
+      </div>
+      <div class="ice-copy" data-i="1">
+        <p class="tag amber">Bajo la línea de flotación</p>
+        <h2>La maquinaria institucional.</h2>
+        <p class="body">Un Centro de Datos Centralizado en Google Sheets y una plataforma de moderación en AppSheet, donde CORPTUR audita, depura y gobierna cada dato antes de hacerlo público.</p>
+      </div>
+      <div class="ice-copy" data-i="2">
+        <p class="ice-key">No estamos construyendo solo una página web con un catálogo perfeccionado. La web es apenas la <span class="accent">ventana pública</span> de un Sistema de Información vivo gobernado por CORPTUR.</p>
+      </div>
+    </div>
+    <div class="ice-window" aria-label="Vista en corte: portal público y sistema de datos debajo">
+      <div class="ice-meter" aria-hidden="true"><span data-m="0">Portal público</span><span data-m="1">Sistema de Información</span></div>
+      <div class="ice-stage">
+        <div class="ice-surface">
+          <div class="portal">
+            <div class="portal-bar"><b>corptur.com</b><span id="portalCount">Catálogo verificado</span></div>
+            <h3>Manaure, Balcón del Cesar.</h3>
+            <div class="portal-cards" id="portalCards"></div>
+          </div>
+        </div>
+        <div class="waterline"><span>Línea de flotación</span></div>
+        <div class="ice-depth">
+          <div class="machine">
+            <p class="machine-head">Lo que el turista no ve, y el Alcalde sí gobierna</p>
+            <div class="mblock">
+              <header><b>Base de Datos Unificada</b><span>Google Sheets · hoja Oferentes</span></header>
+              <div class="mtable" id="tblUni"></div>
+            </div>
+            <div class="mblock gov">
+              <header><b>Control de Datos</b><span>AppSheet · moderación</span></header>
+              <div class="mtable" id="tblCtrl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 4 · Reunión Unificada ============ -->
+<section id="s3" class="track" aria-label="De 2 trabajadores a captura masiva en vivo">
+  <div class="sticky">
+    <div class="wrap s3-grid">
+      <div class="s3-side">
+        <h2>De 2 trabajadores a captura masiva <span class="accent">en vivo.</span></h2>
+        <ol class="steps" id="steps"></ol>
+        <div class="s3-detail" id="s3Detail" aria-live="polite"><p></p></div>
+      </div>
+      <div class="s3-stage">
+        <canvas id="meetCv" role="img" aria-label="Simulación: de visitas uno a uno a la Reunión Unificada con flujo de datos en tiempo real"></canvas>
+        <div class="readout" aria-live="polite">
+          <div><small>Oferentes verificados</small><b id="roCov" class="t">0</b></div>
+          <div><small>Tiempo de levantamiento</small><b id="roTime" class="a">0 sem.</b></div>
+          <div><small>Canal</small><b id="roCh">Visita en terreno</b></div>
+        </div>
+        <p class="s3-note" id="s3Note">Simulación con los oferentes registrados en la hoja</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 5 · Bento ============ -->
+<section id="s4" aria-label="La ecuación del sistema">
+  <div class="wrap">
+    <div class="s4-head">
+      <p class="eyebrow">La ecuación del sistema</p>
+      <h2>1 sistema, 3 usuarios, todo en tiempo real.</h2>
+    </div>
+    <div class="bento">
+      <article class="cell cell-1">
+        <div>
+          <div class="big">1</div>
+          <h3>Sistema de Información</h3>
+          <p>Una sola fuente de verdad territorial, sincronizada en vivo con la hoja de oferentes. Se acaban las hojas de Excel sueltas en escritorios aislados.</p>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </article>
+      <article class="cell cell-2">
+        <img class="cell-photo" src="media/llaveros-nfc.webp" alt="" loading="lazy" decoding="async">
+        <div>
+          <div class="big">3</div>
+          <h3>Usuarios conectados</h3>
+          <div class="tabs" role="tablist" aria-label="Qué gana cada actor" id="tabs"></div>
+          <div class="tabpanels" id="tabpanels"></div>
+        </div>
+      </article>
+      <article class="cell cell-3">
+        <div class="tools-head">
+          <div><div class="big">+6</div><h3>Herramientas operando al unísono</h3></div>
+          <p>Cada pieza ya existe y está enlazada. Abra cualquiera para verla funcionar.</p>
+        </div>
+        <div class="rail" id="rail"><div class="rail-pulse" aria-hidden="true"></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 6 · Arquitectura en 3 etapas ============ -->
+<section id="s5" class="track" aria-label="Arquitectura evolutiva en 3 etapas">
+  <div class="sticky">
+    <div class="wrap s5-shell">
+      <div class="s5-top">
+        <h2>Arquitectura evolutiva en 3 etapas.</h2>
+        <p class="body" style="max-width:46ch">Toque cualquier nodo para ver sus datos sincronizados desde Google Sheets.</p>
+      </div>
+      <div class="s5-bar" id="s5bar"></div>
+      <div class="s5-main" id="s5main">
+        <div class="s5-cap" id="s5cap" aria-live="polite"></div>
+        <canvas id="graphCv" aria-label="Diagrama interactivo del Sistema de Información por etapas"></canvas>
+        <aside class="drawer" id="drawer" aria-label="Detalle del nodo">
+          <button class="chipb x" id="drawerX" type="button" aria-label="Cerrar detalle">✕</button>
+          <div id="drawerBody"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 7 · Cierre ============ -->
+<section id="s6" aria-label="Decisión de gobierno">
+  <div class="s6-bg" aria-hidden="true"><img src="media/totem-plaza.webp" alt="" loading="lazy" decoding="async"></div>
+  <div class="wrap s6-inner">
+    <h2 class="reveal">Una decisión de gobierno, con el <span class="accent">equipo actual.</span></h2>
+    <ul class="impact">
+      <li class="reveal"><span>01</span><b>Gobernanza con datos reales</b><p>El despacho decide con indicadores vivos de oferta, capacidad y satisfacción.</p></li>
+      <li class="reveal"><span>02</span><b>Formalización empresarial</b><p>Cada oferente queda caracterizado, verificado y con vitrina digital gratuita.</p></li>
+      <li class="reveal"><span>03</span><b>Eficiencia presupuestal</b><p>Herramientas existentes y los mismos 2 profesionales, ahora como curadores de datos.</p></li>
+      <li class="reveal"><span>04</span><b>Destino Turístico Inteligente</b><p>Manaure se posiciona en la ruta DTI de la Ley 2068 con evidencia, no con promesas.</p></li>
+    </ul>
+    <button class="btn btn-amber reveal" type="button" id="openRoad">Activar Hoja de Ruta CORPTUR</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>CORPTUR, Corporación de Turismo de Manaure Balcón del Cesar</span><span>Datos: Google Sheets en vivo con respaldo local</span></div>
+</footer>
+
+<dialog class="dlg-video" id="dlgVideo" aria-label="Referente Destino Turístico Inteligente">
+  <div class="panel">
+    <header><b>Referente oficial: Destino Turístico Inteligente</b><button class="chipb" type="button" data-close aria-label="Cerrar video">Cerrar</button></header>
+    <div class="ratio" id="videoSlot"></div>
+  </div>
+</dialog>
+
+<dialog class="dlg-road" id="dlgRoad" aria-labelledby="roadTitle">
+  <div class="panel">
+    <button class="chipb x" type="button" data-close aria-label="Cerrar hoja de ruta">✕</button>
+    <p class="mono" style="font-size:13px;color:var(--teal)">Cronograma táctico inmediato</p>
+    <h3 id="roadTitle">Hoja de Ruta CORPTUR</h3>
+    <p class="body">Cinco hitos para pasar de la decisión a un sistema operando en vivo, con el equipo actual.</p>
+    <ol class="road" id="road"></ol>
+  </div>
+</dialog>
+
+<audio id="birdAudio" src="media/canto-quetzal.mp3" preload="none"></audio>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   1. CONFIGURACIÓN (editar aquí)
+   ===================================================================== */
+const CONFIG = Object.freeze({
+  // Hoja "SI OfertaTuristica" (la misma del portal v12). Debe ser pública: "Cualquier persona con el enlace".
+  SHEET_ID: '1JwhIIdMvPJdJQhKNM4PeBbRZy-E6y4UVIoXRlwaUdeE',
+  TABS: Object.freeze({ oferentes: 'Oferentes', productos: 'ProductosOfrecidos', aves: 'Aves' }),
+  REFRESH_MS: 120000,
+  TIMEOUT_MS: 8000,
+  VIDEO_URL: 'https://www.youtube.com/embed/BcBHFu7w5m4?autoplay=1&rel=0',
+  THREE_URL: './vendor/three.module.min.js',
+  DPR_MAX: 2,
+  CHAR_FIELDS: 38, // campos de caracterización evaluables por oferente en la hoja
+});
+
+/* =====================================================================
+   2. DATOS DE RESPALDO (copia de la hoja al 10/12/2026; inmutables)
+   ===================================================================== */
+const deepFreeze = (arr) => Object.freeze(arr.map((o) => Object.freeze(o)));
+const IG = (h) => (h ? `https://www.instagram.com/${h}/` : '');
+// [id, nombre, tipo, ubicación, estado, capacidad, instagram, campos pendientes]
+const FB_OPS = deepFreeze([
+  ['OP001', 'ManTur', 'Agencia / Plataforma Digital', 'Casco urbano / Digital', 'Activo', 20, 'mantur.oficial', 23],
+  ['OP002', 'CORPTUR (Corporación Turística de Manaure)', 'Gremio / Operador Comunitario', 'Manaure Balcón del Cesar', 'Activo', 15, 'corpturmanaure', 26],
+  ['OP003', 'Tierra Grata EcoTours SAS', 'Operador Ecoturístico', 'Vereda Tierra Grata', 'Activo', 15, 'tierragrataecotours', 27],
+  ['OP004', 'Periplo SAS', 'Operador Ecoturístico / Aventura', 'Manaure / Sabana Rubia', 'Activo', 12, 'periplom', 25],
+  ['OP005', 'Balcón del Cesar S.A.S.', 'Agencia de Viajes Operadora', 'Manaure Balcón del Cesar', 'Inactivo', 15, '', 29],
+  ['OP006', 'Tucán Ecolodge Manaure', 'Alojamiento / Ecoturismo', 'Km 2 vía Manaure, San Antonio', 'Activo', 15, 'tucan_ecolodge', 23],
+  ['OP007', 'Mashiramo Glamping', 'Alojamiento / Glamping', 'Zona rural / montaña Manaure', 'Activo', 4, 'mashiramo_glamping', 26],
+  ['OP008', 'Palmas Glamping', 'Alojamiento / Glamping', 'Zona de montaña, Manaure', 'Activo', 6, 'palmasglamping', 25],
+  ['OP009', 'Finca Hostal La Danta', 'Alojamiento / Recreación', 'Zona rural, Manaure', 'Activo', 20, 'ladantameencanta', 27],
+  ['OP010', 'Villa Adelaida (Centro Turístico y Ecológico)', 'Centro Turístico y Ecológico', 'Manaure Balcón del Cesar', 'Activo', 30, 'villadelaidaturismo', 24],
+  ['OP011', 'Casa Campo Trinitarias Campestre', 'Alojamiento Campestre', 'Casco urbano / periferia', 'Activo', 10, 'trinitarias_campestre', 27],
+  ['OP012', 'Casa Hostal Manayra', 'Alojamiento / Hostal', 'Barrio El Carmen, Manaure', 'Activo', 12, 'casamanayra', 24],
+  ['OP013', 'Voladero Parapente Manaure Aventura', 'Aventura / Deportes Aéreos', 'Sector La Sobola, Manaure', 'Activo', 10, 'manaureaventura', 27],
+  ['OP014', 'Mirador Otero', 'Mirador / Gastronomía ligera', 'Km 5 vía hacia San Antonio', 'Activo', 25, 'mirador_otero', 27],
+  ['OP015', 'Los Pinos Manaure', 'Mirador / Sitio Turístico', 'Zona de montaña, Manaure', 'Activo', 30, 'lospinosmanaure', 27],
+  ['OP016', 'Casa La Virgen', 'Alojamiento Campestre', 'Zona de montaña, Manaure', 'Activo', 0, 'casalavirgen', 29],
+].map(([id, name, cat, mun, legal, cap, ig, pend]) => ({ id, name, cat, mun, legal, cap, ig: IG(ig), auth: 'Pendiente', pend })));
+const FB_PRODS = deepFreeze([
+  ['ManTur', 'Guianza/Tours', 'Conexión de Guías, Transporte y Planes Locales'],
+  ['CORPTUR', 'Guianza/Tours', 'Rutas de Senderismo y Avistamiento de Aves'],
+  ['Tierra Grata EcoTours SAS', 'Guianza/Tours', 'Ecoturismo Serranía del Perijá, Tierra Grata'],
+  ['Periplo SAS', 'Aventura', 'Expedición y Camping Páramo de Sabana Rubia'],
+  ['Balcón del Cesar S.A.S.', 'Guianza/Tours', 'Planes Turísticos Operados en Manaure'],
+  ['Tucán Ecolodge Manaure', 'Alojamiento', 'Estadía Ecolodge y Experiencia Chocolatera'],
+  ['Mashiramo Glamping', 'Alojamiento', 'Noche de Glamping y Avistamiento de Aves'],
+  ['Palmas Glamping', 'Alojamiento', 'Alojamiento Glamping con Vista a la Serranía'],
+  ['Finca Hostal La Danta', 'Alojamiento', 'Pasadía y Hospedaje Finca Hostal La Danta'],
+  ['Villa Adelaida', 'Recreación / Ecoturismo', 'Ingreso y Recreación en Centro Ecológico'],
+  ['Casa Campo Trinitarias Campestre', 'Alojamiento', 'Hospedaje Casa Campo Trinitarias'],
+  ['Casa Hostal Manayra', 'Alojamiento', 'Habitación en Casa Hostal Manayra'],
+  ['Voladero Parapente Manaure Aventura', 'Aventura', 'Vuelo en Parapente y Trekking La Sobola'],
+  ['Mirador Otero', 'Mirador / Gastronomía', 'Acceso Mirador y Café / Refrigerios'],
+].map(([op, cat, name]) => ({ op, cat, name, fee: 'Por consultar' })));
+const FB_BIRDS = deepFreeze([
+  ['Chamicero del Perijá (Canastero)', 'Endémica', ''],
+  ['Gorrión-montés del Perijá', 'Joya del bosque', ''],
+  ['Metalura del Perijá', 'Colibrí de altura', 'media/ave-metalura.webp'],
+  ['Quetzal cabecidorado', 'Verde esmeralda', 'media/ave-quetzal.webp'],
+  ['Silfo colilargo', 'Cola de cometa', ''],
+  ['Tangara de capucha azul', 'Colores vivos', 'media/ave-tangara.webp'],
+  ['Tangara roja', 'Plumaje escarlata', ''],
+].map(([name, tag, img]) => ({ name, tag, img })));
+
+/* Atractivos con foto real (v12: src/data/hero.js + carpeta Fotos) */
+const ATR = Object.freeze([
+  { name: 'Páramo de Sabana Rubia', zone: 'Alta montaña', img: 'media/sabana-rubia.webp' },
+  { name: 'Pozo Azul', zone: 'Ruta del agua', img: 'media/pozo-azul.webp' },
+  { name: 'Plaza de Manaure', zone: 'Casco urbano', img: 'media/plaza-manaure.webp' },
+]);
+/* Galería del territorio. ig: usuario de Instagram del oferente que publica ese contenido */
+const GALLERY = Object.freeze([
+  { k: 'img', src: 'media/sobre-nubes.webp', t: 'Sobre las nubes', z: 'Cumbre del Perijá', ig: 'periplom' },
+  { k: 'video', src: 'media/periplo.mp4', t: 'Expedición Sabana Rubia', z: 'Periplo, video del operador', ig: 'periplom', cls: 'v' },
+  { k: 'img', src: 'media/plaza-manaure.webp', t: 'Plaza de Manaure', z: 'Casco urbano', cls: 'sq' },
+  { k: 'img', src: 'media/pozo-azul.webp', t: 'Pozo Azul', z: 'Publicación: qué hacer en Manaure', ig: 'corpturmanaure' },
+  { k: 'img', src: 'media/farallones.webp', t: 'Farallones del Perijá', z: 'Cañón y bosque de niebla', ig: 'periplom' },
+  { k: 'video', src: 'media/los-nogales.mp4', t: 'Los Nogales', z: 'Ladera, video del territorio', cls: 'v' },
+  { k: 'img', src: 'media/noche-2.webp', t: 'Noche estrellada', z: 'Astroturismo en el páramo', ig: 'periplom' },
+  { k: 'img', src: 'media/la-danta.webp', t: 'Finca Hostal La Danta', z: 'Río, sendero y descanso', ig: 'ladantameencanta' },
+  { k: 'video', src: 'media/casa-la-virgen.mp4', t: 'Casa La Virgen', z: 'Alojamiento de montaña', ig: 'casalavirgen', cls: 'v' },
+  { k: 'img', src: 'media/mirador-nfc.webp', t: 'Mirador con punto NFC', z: 'Información al acercar el celular', cls: 'wd' },
+  { k: 'img', src: 'media/quehacer-2.webp', t: 'Miradores de Manaure', z: 'Publicación: qué hacer en Manaure', ig: 'corpturmanaure' },
+]);
+
+/* Herramientas del sistema (enlaces reales de SITurismo) */
+const TOOLS_MAP = Object.freeze([
+  { n: 'Form. Caracterización', k: 'Google Forms', url: 'https://forms.gle/oSLaKVsdnCZ7xpH69' },
+  { n: 'Form. Legalidad', k: 'Google Forms', url: 'https://forms.gle/SnKiUS7ob4rZdqLS7' },
+  { n: 'Form. Satisfacción Turista', k: 'Google Forms', url: 'https://forms.gle/dQUMojoHM1TEfL8e8' },
+  { n: 'Base de Datos Unificada', k: 'Google Sheets', url: `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit` },
+  { n: 'Control de Datos', k: 'AppSheet', url: 'https://www.appsheet.com/start/7518ae43-c3bc-4fc2-a55f-976b0eb805ee' },
+  { n: 'Tablero Ejecutivo', k: 'Looker Studio', url: '' },
+  { n: 'Intranet de Planeación', k: 'Google Sites', url: 'https://sites.google.com/view/manaurebalcndecesar/inicio' },
+  { n: 'Portal Web Dinámico', k: 'JavaScript + Sheets', url: 'https://www.corptur.com/' },
+]);
+const ACTORS = Object.freeze([
+  { id: 'corptur', label: 'CORPTUR', items: ['Gobernanza real sobre cada dato publicado.', 'Control de estado, legalidad y autorización de datos.', 'Tablero de decisiones en vivo, también para Planeación.'] },
+  { id: 'oper', label: 'Operador', items: ['Visibilidad formalizada ante el turista.', 'Vitrina digital gratuita, enlazada a su Instagram.', 'Actualización ágil desde un formulario.'] },
+  { id: 'tur', label: 'Turista', items: ['Catálogo verificado por la entidad.', 'Rutas seguras con operadores activos.', 'Canal directo para calificar su experiencia.'] },
+]);
+const MEET_STEPS = Object.freeze([
+  { t: 'El reto real', d: 'Hoy CORPTUR cuenta con 2 trabajadores operativos para visitar, uno a uno, a cada oferente. Al terminar el recorrido, los primeros datos ya están desactualizados.' },
+  { t: 'La Gran Reunión Unificada', d: 'En lugar de perseguir papeles en terreno, convocamos a todos los operadores turísticos a un solo lugar, en una sola jornada.' },
+  { t: 'Captura masiva simultánea', d: 'Cada operador diligencia en vivo, desde su celular, los Formularios de Google de Caracterización y Legalidad.' },
+  { t: 'Aterrizaje centralizado', d: 'Las respuestas caen en tiempo real en la Base de Datos Unificada. Sin transcripción y sin hojas sueltas.' },
+  { t: 'Moderación y curaduría', d: 'Los 2 profesionales auditan desde Control de Datos (AppSheet): estado, RNT, autorización de datos y duplicados, y aprueban con un clic.' },
+  { t: 'Doble impacto instantáneo', d: 'Cada dato aprobado se refleja a la vez en el Tablero Ejecutivo (Looker Studio) del despacho y en el Portal Web público.' },
+]);
+const MEET_BOUNDS = Object.freeze([0, .2, .34, .5, .64, .8, 1]);
+const ROADMAP = Object.freeze([
+  { w: 'Hito 1 · Semana 1-2', t: 'Convocatoria a la Reunión Unificada de Operadores', d: 'Invitación oficial del despacho a todos los oferentes registrados y por registrar.' },
+  { w: 'Hito 2 · Semana 3', t: 'Jornada de captura masiva', d: 'Diligenciamiento en vivo de los formularios de Caracterización y Legalidad.' },
+  { w: 'Hito 3 · Semana 4-5', t: 'Moderación y curaduría en Control de Datos', d: 'Validación de estado, autorización de datos (Ley 1581) y depuración de duplicados.' },
+  { w: 'Hito 4 · Semana 6', t: 'Publicación en doble frente', d: 'Tablero Ejecutivo para el despacho y catálogo verificado en el Portal Web.' },
+  { w: 'Hito 5 · Semana 7-8', t: 'Integración de Planeación', d: 'INTRANET conectada a la Base Unificada y segmentación automática de operadores.' },
+]);
+
+/* =====================================================================
+   3. UTILIDADES PURAS
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => t * t * (3 - 2 * t);
+const range = (p, a, b) => clamp((p - a) / (b - a));
+const norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const keyOf = (h) => norm(h).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MONO = "'JetBrains Mono',ui-monospace,Consolas,monospace";
+const SANS = "'Plus Jakarta Sans',system-ui,sans-serif";
+function safeUrl(u) {
+  u = String(u || '').trim(); if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; }
+}
+const igHandle = (u) => (String(u || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1] || '';
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const isActive = (o) => norm(o.legal) === 'activo';
+const activePct = (ops) => ops.length ? Math.round(100 * ops.filter(isActive).length / ops.length) : 0;
+const charPct = (ops) => ops.length ? Math.round(100 * (1 - ops.reduce((s, o) => s + (o.pend || 0), 0) / (ops.length * CONFIG.CHAR_FIELDS))) : 0;
+const capacity = (ops) => ops.filter(isActive).reduce((s, o) => s + (+o.cap || 0), 0);
+
+/* Parser CSV robusto: comillas, comillas escapadas, saltos de línea en celdas, CRLF, BOM */
+function parseCSV(t) {
+  const rows = []; let r = [], f = '', q = false; t = t.replace(/^﻿/, '');
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { r.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(f); f = ''; rows.push(r); r = []; }
+    else f += c;
+  }
+  if (f !== '' || r.length) { r.push(f); rows.push(r); }
+  return rows.filter((x) => x.some((v) => v.trim() !== ''));
+}
+function toObjects(rows) {
+  if (rows.length < 2) return [];
+  const h = rows[0].map(keyOf);
+  return rows.slice(1).map((r) => Object.freeze(Object.fromEntries(h.map((k, i) => [k, (r[i] || '').trim()]))));
+}
+
+/* =====================================================================
+   4. STORE + SINCRONIZACIÓN EN VIVO (GViz CSV con respaldo local)
+   ===================================================================== */
+const store = (() => {
+  let state = Object.freeze({ ops: FB_OPS, prods: FB_PRODS, birds: FB_BIRDS, status: 'loading', label: 'Sincronizando' });
+  const subs = new Set();
+  return Object.freeze({
+    get: () => state,
+    set(patch) { state = Object.freeze({ ...state, ...patch }); subs.forEach((f) => f(state)); },
+    sub(f) { subs.add(f); f(state); return () => subs.delete(f); },
+  });
+})();
+
+async function fetchTab(tab, test) {
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), CONFIG.TIMEOUT_MS);
+  try {
+    const u = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
+    const r = await fetch(u, { signal: ac.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('Hoja no pública');
+    const rows = toObjects(parseCSV(text));
+    if (!rows.length || !test(Object.keys(rows[0]))) throw new Error('Columnas no encontradas'); // gviz devuelve la 1.ª hoja si la pestaña no existe
+    return rows;
+  } finally { clearTimeout(to); }
+}
+const PENDING_RX = /^(por diligenciar|por evaluar|por verificar|pendiente.*|no reportado|)$/i;
+const SKIP_COLS = /^(id_|fecha|hora|last)/;
+const field = (r, rx) => { const k = Object.keys(r).find((x) => rx.test(x)); return k ? r[k] : ''; };
+const mapOps = (a) => a.map((r) => ({
+  id: field(r, /^id_operador$/),
+  name: field(r, /nombre_del_establecimiento/),
+  cat: field(r, /tipo_de_servicio/),
+  mun: field(r, /ubicacion_exacta/) || field(r, /direccion_fisica/),
+  legal: field(r, /^estado_activo$/) || 'Sin estado',
+  cap: parseInt(field(r, /^capacidad_max$/), 10) || 0,
+  ig: field(r, /^instagram$/),
+  auth: field(r, /autoriza_datos/) || 'Pendiente',
+  pend: Object.entries(r).filter(([k, v]) => !SKIP_COLS.test(k) && PENDING_RX.test(String(v).trim())).length,
+})).filter((o) => o.name);
+const mapProds = (a) => a.filter((r) => !/inactiv/i.test(field(r, /^estado_oferta$/))).map((r) => ({ op: field(r, /^nombre_operador$/), cat: field(r, /^categoria_servicio$/), name: field(r, /^nombre_producto_servicio$/), fee: field(r, /^tarifa_cop$/) })).filter((p) => p.name);
+const mapBirds = (a) => a.map((r) => ({ name: field(r, /^nombre_comun$/), tag: field(r, /^etiqueta$/), img: field(r, /^imagen_url/) })).filter((b) => b.name);
+
+let syncing = false;
+async function sync() {
+  if (syncing) return; syncing = true;
+  store.set({ status: 'loading', label: 'Sincronizando' });
+  const T = CONFIG.TABS;
+  const jobs = [
+    ['ops', mapOps, fetchTab(T.oferentes, (h) => h.includes('id_operador'))],
+    ['prods', mapProds, fetchTab(T.productos, (h) => h.includes('nombre_producto_servicio'))],
+    ['birds', mapBirds, fetchTab(T.aves, (h) => h.includes('nombre_comun'))],
+  ];
+  const res = await Promise.allSettled(jobs.map((j) => j[2]));
+  const patch = {}; let ok = 0;
+  res.forEach((r, i) => {
+    if (r.status !== 'fulfilled') return;
+    const v = jobs[i][1](r.value);
+    if (v.length) { patch[jobs[i][0]] = deepFreeze(v); ok++; }
+  });
+  const hh = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  const status = ok === jobs.length ? 'ok' : ok > 0 ? 'partial' : 'offline';
+  const label = status === 'ok' ? `En vivo ${hh}` : status === 'partial' ? `En vivo parcial ${hh}` : 'Respaldo local';
+  store.set({ ...patch, status, label });
+  syncing = false;
+}
+
+/* =====================================================================
+   5. MOTOR DE CANVAS 2D (Retina, pausa fuera de viewport y pestaña oculta)
+   ===================================================================== */
+function createStage(canvas, draw) {
+  const ctx = canvas.getContext('2d');
+  const self = { w: 0, h: 0, ctx, onResize: null, invalidate };
+  let raf = 0, visible = true;
+  function resize() {
+    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.DPR_MAX);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    self.w = r.width; self.h = r.height;
+    invalidate();
+  }
+  function frame(ts) {
+    raf = 0;
+    draw(ctx, self.w, self.h, RM ? 0 : ts);
+    if (!RM && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function invalidate() { if (!raf && self.w) raf = requestAnimationFrame(frame); }
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) invalidate(); }).observe(canvas);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
+  return self;
+}
+function dot(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+const mixColor = (a, b, t) => `rgb(${Math.round(lerp(a[0], b[0], t))},${Math.round(lerp(a[1], b[1], t))},${Math.round(lerp(a[2], b[2], t))})`;
+const C_GREY = [111, 106, 90], C_TEAL = [239, 127, 44], C_AMBER = [228, 196, 140];
+
+/* =====================================================================
+   6. ESCENA 1 · Gemelo territorial 3D (Three.js) con respaldo 2D
+   ===================================================================== */
+const hash2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  return lerp(lerp(hash2(xi, yi), hash2(xi + 1, yi), u), lerp(hash2(xi, yi + 1), hash2(xi + 1, yi + 1), u), v);
+}
+const fbm = (x, y, o = 5) => { let a = .5, f = 1, s = 0, n = 0; for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f); n += a; a *= .5; f *= 2; } return s / n; };
+
+async function createTerrain3D(canvas) {
+  const THREE = await import(CONFIG.THREE_URL);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.DPR_MAX));
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, 1, .5, 500);
+
+  /* Terreno: Serranía del Perijá al fondo, valle de Manaure al frente */
+  const SX = 120, SZ = 86;
+  const heightAt = (x, z) => {
+    const nx = x / SX + .5, nz = z / SZ + .5;
+    const ridgeLine = .24 + .08 * Math.sin(nx * 6.2) + .05 * Math.sin(nx * 13);
+    const ridge = Math.exp(-Math.pow((nz - ridgeLine) / .2, 2));
+    const peaks = Math.pow(fbm(nx * 3.2 + 7, nz * 3.2), 1.6);
+    const edge = smooth(clamp(nx / .12)) * smooth(clamp((1 - nx) / .12)) * smooth(clamp(nz / .1)) * smooth(clamp((1 - nz) / .18));
+    return (ridge * (13 + peaks * 16) + fbm(nx * 5, nz * 5) * 5 + Math.max(0, .5 - nz) * 4) * edge;
+  };
+  const geo = new THREE.PlaneGeometry(SX, SZ, 200, 140); geo.rotateX(-Math.PI / 2);
+  const P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) P.setY(i, heightAt(P.getX(i), P.getZ(i)));
+  geo.computeVertexNormals();
+  const uni = { uP: { value: 0 }, uT: { value: 0 } };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: uni, transparent: true, depthWrite: true, extensions: { derivatives: true },
+    vertexShader: `
+      varying float vH; varying vec3 vW; varying vec3 vN; varying float vD;
+      void main(){ vH = position.y; vW = position.xyz; vN = normal;
+        vec4 mv = modelViewMatrix * vec4(position,1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `
+      uniform float uP; uniform float uT;
+      varying float vH; varying vec3 vW; varying vec3 vN; varying float vD;
+      void main(){
+        float k = vH * .62; float g = abs(fract(k) - .5); float w = fwidth(k);
+        float contour = 1. - smoothstep(0., w * 1.4, g);
+        vec2 gp = vW.xz * .25; vec2 gg = abs(fract(gp) - .5); vec2 gw = fwidth(gp);
+        float grid = (1. - smoothstep(0., gw.x * 1.2, gg.x)) + (1. - smoothstep(0., gw.y * 1.2, gg.y));
+        float light = clamp(dot(normalize(vN), normalize(vec3(-.4, .9, .35))), 0., 1.);
+        vec3 grey = vec3(.43, .41, .35); vec3 teal = vec3(.937, .498, .173); vec3 amber = vec3(.89, .77, .55);
+        float h = clamp(vH / 26., 0., 1.);
+        vec3 base = mix(vec3(.05, .07, .05), mix(vec3(.07, .11, .07), vec3(.18, .22, .13), h), uP) * (.55 + .7 * light);
+        vec3 lineC = mix(grey * .55, mix(teal, amber, smoothstep(.75, 1., h)), uP);
+        float scanX = mod(uT * 14., 170.) - 85.;
+        float scan = exp(-pow((vW.x - scanX) / 3.5, 2.)) * smoothstep(.55, .8, uP);
+        vec3 col = base + lineC * contour * (.32 + .6 * uP) + teal * grid * .05 * uP + teal * scan * (.18 + contour * .6);
+        float fade = smoothstep(210., 95., vD) * smoothstep(0., 1., 1. - abs(vW.x) / 60.) ;
+        gl_FragColor = vec4(col, fade);
+      }`,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+
+  /* Hub: Base de Datos Unificada flotando sobre el valle */
+  const hub = new THREE.Group(); hub.position.set(0, 26, 4); scene.add(hub);
+  const hubCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshBasicMaterial({ color: 0xef7f2c, transparent: true, opacity: 0 }));
+  const hubShell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(3.4, 0)), new THREE.LineBasicMaterial({ color: 0xf5a35f, transparent: true, opacity: 0 }));
+  const hubRing = new THREE.Mesh(new THREE.RingGeometry(4.6, 4.75, 64), new THREE.MeshBasicMaterial({ color: 0xe4c48c, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+  hubRing.rotation.x = -Math.PI / 2;
+  hub.add(hubCore, hubShell, hubRing);
+
+  /* Oferentes: tótems + arcos hacia el hub + partículas */
+  const nodes = new THREE.Group(); scene.add(nodes);
+  let items = [], flow = null, flowPos = null;
+  const stemGeo = new THREE.CylinderGeometry(.09, .09, 1, 6); stemGeo.translate(0, .5, 0);
+  const boardGeo = new THREE.CapsuleGeometry(.72, 1.4, 4, 16); // tótem ovalado como la señalética CORPTUR
+  const discGeo = new THREE.CircleGeometry(.44, 28);
+  const WOOD = new THREE.Color(0x7a4e2c);
+  const haloGeo = new THREE.RingGeometry(.9, 1.05, 32);
+  function setOperators(ops) {
+    nodes.clear(); items = [];
+    const rnd = mulberry32(4120);
+    ops.forEach((o, i) => {
+      const x = lerp(-42, 42, (i + .5) / ops.length) + (rnd() - .5) * 8;
+      const z = lerp(-2, 30, rnd());
+      const y0 = heightAt(x, z), on = isActive(o);
+      const color = on ? 0xef7f2c : 0xe4c48c;
+      const stem = new THREE.Mesh(stemGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .75 }));
+      const head = new THREE.Group();
+      const board = new THREE.Mesh(boardGeo, new THREE.MeshBasicMaterial({ color: 0x6f6a5a }));
+      board.scale.z = .22;
+      const disc = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0 }));
+      disc.position.set(0, -.35, .2);
+      head.add(board, disc);
+      const halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+      halo.rotation.x = -Math.PI / 2;
+      stem.position.set(x, y0, z); head.position.set(x, y0 + .7, z); halo.position.set(x, y0 + .05, z);
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, y0 + 6, z), new THREE.Vector3(x * .55, 30, (z + 4) / 2 + 6), hub.position.clone());
+      const pts = curve.getPoints(40);
+      const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: on ? 0xf5a35f : 0xe4c48c, transparent: true, opacity: .55 }));
+      arc.geometry.setDrawRange(0, 0);
+      nodes.add(stem, head, halo, arc);
+      items.push({ stem, head, board, disc, halo, arc, curve, y0, on, delay: i / Math.max(1, ops.length), color: new THREE.Color(color), ph: rnd() * 6.28 });
+    });
+    flowPos = new Float32Array(items.length * 2 * 3);
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(flowPos, 3));
+    if (flow) scene.remove(flow);
+    flow = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xffe0ae, size: .55, transparent: true, opacity: 0, depthWrite: false }));
+    scene.add(flow);
+    invalidate();
+  }
+
+  let p = 0, w = 0, h = 0, raf = 0, visible = true;
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  const tmp = new THREE.Vector3(), grey = new THREE.Color(0x6f6a5a);
+  function render(ts) {
+    const t = RM ? 0 : ts / 1000;
+    uni.uP.value = smooth(range(p, .02, .7)); uni.uT.value = t;
+    // cámara: dolly con el scroll + paralaje suave del puntero (resorte)
+    ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
+    const a = -.18 + Math.sin(t * .05) * .1 + ptr.x * .12;
+    const rad = lerp(128, 96, smooth(p)), ht = lerp(70, 46, smooth(p)) - ptr.y * 6;
+    camera.position.set(Math.sin(a) * rad, ht, Math.cos(a) * rad);
+    camera.lookAt(0, 8, 2);
+    const hubK = smooth(range(p, .5, .7));
+    hubCore.material.opacity = hubK; hubShell.material.opacity = hubK * .9; hubRing.material.opacity = hubK * .6;
+    hub.rotation.y = t * .35; hubShell.rotation.x = t * .2;
+    hubRing.scale.setScalar(1 + (RM ? 0 : (t * .6) % 1) * .6 * hubK); hubRing.material.opacity = hubK * .6 * (1 - (RM ? 0 : (t * .6) % 1));
+    items.forEach((it, i) => {
+      const k = smooth(range(p, .12 + it.delay * .3, .32 + it.delay * .3));
+      const H = .2 + k * 6;
+      it.stem.scale.y = H; it.stem.visible = k > .01;
+      it.head.position.y = it.y0 + H + 1.3 + (RM ? 0 : Math.sin(t * 1.6 + it.ph) * .2 * k);
+      it.head.rotation.y = Math.atan2(camera.position.x - it.head.position.x, camera.position.z - it.head.position.z);
+      it.board.material.color.copy(grey).lerp(WOOD, k);
+      it.disc.material.opacity = k;
+      it.halo.material.opacity = k * .7; it.halo.scale.setScalar(1 + (RM ? 0 : ((t * .8 + it.ph) % 1)) * 1.4);
+      const arcK = smooth(range(p, .55 + it.delay * .15, .78 + it.delay * .15));
+      it.arc.geometry.setDrawRange(0, Math.floor(41 * arcK));
+      const fk = smooth(range(p, .78, .9));
+      for (let j = 0; j < 2; j++) {
+        const tt = RM ? (j + 1) / 3 : ((t * .28 + it.ph / 6.28 + j * .5) % 1);
+        it.curve.getPoint(tt, tmp);
+        flowPos.set([tmp.x, tmp.y, tmp.z], (i * 2 + j) * 3);
+      }
+      if (flow) flow.material.opacity = fk;
+    });
+    if (flow) flow.geometry.attributes.position.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
+  function frame(ts) { raf = 0; render(ts); if (!RM && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+  function invalidate() { if (!raf && w) raf = requestAnimationFrame(frame); }
+  function resize() {
+    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    w = r.width; h = r.height; renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.fov = w / h < .9 ? 52 : 36; camera.updateProjectionMatrix(); invalidate();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) invalidate(); }).observe(canvas);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', (e) => { ptr.tx = e.clientX / innerWidth - .5; ptr.ty = e.clientY / innerHeight - .5; invalidate(); }, { passive: true });
+  }
+  return Object.freeze({ setProgress(v) { p = v; invalidate(); }, setOperators });
+}
+
+/* Respaldo 2D si WebGL o el módulo no están disponibles (p. ej. abierto como file://) */
+function createHeroNet(canvas) {
+  canvas.hidden = false;
+  const rnd = mulberry32(2068);
+  const pts = [];
+  while (pts.length < 64) {
+    const x = rnd(), y = rnd();
+    const dx = (x - .5) / .47, dy = (y - .5) / .42;
+    if (dx * dx + dy * dy > 1 - rnd() * .18) continue;
+    const ang = rnd() * Math.PI * 2, far = .08 + rnd() * .22;
+    pts.push({ tx: x, ty: y, sx: x + Math.cos(ang) * far, sy: y + Math.sin(ang) * far, hub: rnd() < .11, ph: rnd() * 6.28 });
+  }
+  const edges = [];
+  pts.forEach((a, i) => {
+    pts.map((b, j) => ({ j, d: Math.hypot(a.tx - b.tx, a.ty - b.ty) })).filter((o) => o.j !== i).sort((m, n) => m.d - n.d).slice(0, 3)
+      .forEach((o) => { if (!edges.some((e) => (e.a === o.j && e.b === i) || (e.a === i && e.b === o.j))) edges.push({ a: i, b: o.j, t: .06 + rnd() * .62, o: rnd() }); });
+  });
+  let p = 0;
+  const stage = createStage(canvas, (c, w, h, ts) => {
+    c.clearRect(0, 0, w, h);
+    const s = Math.min(w, h * 1.25), ox = (w - s) / 2, oy = (h - s * .8) / 2;
+    const e = smooth(clamp(p / .75));
+    const pos = pts.map((q) => { const wob = (1 - e) * 3; return { x: ox + lerp(q.sx, q.tx, e) * s + Math.sin(ts * .0011 + q.ph) * wob, y: oy + lerp(q.sy, q.ty, e) * s * .8 + Math.cos(ts * .0009 + q.ph) * wob }; });
+    edges.forEach((ed) => {
+      const a = clamp((p - ed.t) / .16); if (a <= 0) return;
+      const A = pos[ed.a], B = pos[ed.b];
+      c.globalAlpha = a; c.strokeStyle = 'rgba(239,127,44,.38)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
+      if (a > .6) { const t = RM ? .5 : (ts * .00016 + ed.o) % 1; c.fillStyle = '#f5a35f'; c.globalAlpha = a * .9; dot(c, lerp(A.x, B.x, t), lerp(A.y, B.y, t), 1.6); }
+    });
+    const ct = smooth(range(p, .05, .55));
+    pos.forEach((q, i) => {
+      const pt = pts[i]; c.globalAlpha = lerp(.55, 1, ct);
+      if (pt.hub && p > .5) { const k = range(p, .5, .8); c.fillStyle = `rgba(228,196,140,${.16 * k})`; dot(c, q.x, q.y, 11); c.fillStyle = mixColor(C_TEAL, C_AMBER, k); }
+      else c.fillStyle = mixColor(C_GREY, C_TEAL, ct);
+      dot(c, q.x, q.y, pt.hub ? 3.6 : 2.4);
+    });
+    c.globalAlpha = 1;
+  });
+  return Object.freeze({ setProgress(v) { p = v; stage.invalidate(); }, setOperators() {} });
+}
+
+/* Fachada: expone la misma API mientras carga el 3D */
+function createHero() {
+  let impl = null, p = 0, ops = store.get().ops;
+  const api = {
+    setProgress(v) { p = v; if (impl) impl.setProgress(v); },
+    setOperators(o) { ops = o; if (impl) impl.setOperators(o); },
+  };
+  const gl = $('#heroGl');
+  const use = (x) => { impl = x; impl.setOperators(ops); impl.setProgress(p); };
+  const fallback = () => { gl.hidden = true; use(createHeroNet($('#heroCv'))); };
+  const supportsGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  if (!supportsGL) fallback();
+  else createTerrain3D(gl).then(use).catch((err) => { console.warn('3D no disponible, se usa la red 2D:', err.message); fallback(); });
+  return Object.freeze(api);
+}
+
+/* =====================================================================
+   7. ESCENA 2 · Galería del territorio (fotos, videos y publicaciones)
+   ===================================================================== */
+function createGallery() {
+  const gal = $('#gal');
+  const igLink = (h) => (h ? `<a href="${esc(IG(h))}" target="_blank" rel="noopener noreferrer" aria-label="Instagram @${esc(h)}">@${esc(h)} ↗</a>` : '');
+  const media = (g) => g.k === 'video'
+    ? `<video src="${esc(g.src)}" muted loop playsinline preload="metadata" aria-label="${esc(g.t)}"></video>`
+    : `<img src="${esc(g.src)}" alt="${esc(g.t)}" loading="lazy" decoding="async">`;
+  gal.innerHTML = `
+    <div class="gp gp-intro">
+      <h2>Este es el territorio que vamos a <span class="accent">gobernar con datos.</span></h2>
+      <p class="body">Fotos, videos y publicaciones reales de Manaure y de sus operadores. Hoy viven dispersos en redes; el sistema los organiza y los verifica.</p>
+    </div>
+    ${GALLERY.map((g) => `<figure class="gp ${g.cls || ''}"><div class="gp-media">${media(g)}</div><figcaption><span><b>${esc(g.t)}</b><small>${esc(g.z)}</small></span>${igLink(g.ig)}</figcaption></figure>`).join('')}
+    <figure class="gp gp-birds">
+      <div class="birds" id="birdGrid"></div>
+      <figcaption><span><b>Aves del Perijá</b><small id="birdCount">Especies en la hoja</small></span><button class="chipb play" type="button" id="birdPlay" aria-pressed="false">▶ Canto del quetzal</button></figcaption>
+    </figure>
+    <div class="gp gp-ig">
+      <h3>Cada operador, visible y verificado.</h3>
+      <p class="body">Los perfiles de Instagram llegan desde la hoja de oferentes. El portal los enlaza solo cuando CORPTUR aprueba el registro.</p>
+      <div class="handles" id="handles"></div>
+    </div>`;
+  // Videos: reproducir solo mientras están en pantalla
+  const vio = new IntersectionObserver((en) => en.forEach((e) => {
+    const v = e.target; if (RM) return;
+    if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+  }), { threshold: .25 });
+  $$('video', gal).forEach((v) => vio.observe(v));
+  // Canto del quetzal
+  const audio = $('#birdAudio'), btn = $('#birdPlay');
+  btn.addEventListener('click', () => {
+    if (audio.paused) { audio.play().catch(() => {}); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '❚❚ Pausar canto'; }
+    else { audio.pause(); btn.setAttribute('aria-pressed', 'false'); btn.textContent = '▶ Canto del quetzal'; }
+  });
+  audio.addEventListener('ended', () => { btn.setAttribute('aria-pressed', 'false'); btn.textContent = '▶ Canto del quetzal'; });
+  return Object.freeze({
+    render(s) {
+      const pics = [...s.birds.filter((b) => /^media\//.test(b.img) || /^https:/.test(b.img))];
+      const local = FB_BIRDS.filter((b) => b.img);
+      const show = (pics.length >= 3 ? pics : local).slice(0, 3);
+      $('#birdGrid').innerHTML = show.map((b) => `<figure><img src="${esc(/^media\//.test(b.img) ? b.img : safeUrl(b.img))}" alt="${esc(b.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').style.background='#1a221b';this.remove()"><figcaption>${esc(b.name)}</figcaption></figure>`).join('');
+      $('#birdCount').textContent = `${s.birds.length} especies en la hoja Aves`;
+      $('#handles').innerHTML = s.ops.filter((o) => igHandle(o.ig)).map((o) => {
+        const h = igHandle(o.ig);
+        return `<a class="chipb" href="${esc(IG(h))}" target="_blank" rel="noopener noreferrer" title="${esc(o.name)}">@${esc(h)}</a>`;
+      }).join('');
+    },
+  });
+}
+
+/* =====================================================================
+   7B. ESCENA 2B · Red de tótems NFC (referencias visuales CORPTUR)
+   ===================================================================== */
+const TOTEMS = Object.freeze([
+  { img: 'media/totem-plaza.webp', where: 'Plaza principal', tag: 'Ya instalado', t: 'El primer tótem ya recibe turistas.', d: 'El Chamicero del Perijá da la bienvenida en la plaza de Manaure. Es la puerta física al Sistema de Información.', px: 60, py: 81 },
+  { img: 'media/totem-mirador.webp', where: 'Miradores y atractivos', tag: 'Atractivos clave', t: 'Cada mirador, una ventana de datos.', d: 'Al acercar el celular, el turista ve operadores activos, rutas y tarifas verificadas por CORPTUR, en tiempo real.', px: 50, py: 66 },
+  { img: 'media/totem-ruta.webp', where: 'Rutas ecológicas', tag: 'Senderos del Perijá', t: 'Senderos que hablan.', d: 'En las rutas ecológicas, el código QR conecta con aves, seguridad y guías certificados, aun con poca señal.', px: 68, py: 75 },
+  { img: 'media/totem-cafe.webp', where: 'Comercios y oferentes', tag: 'Llavero NFC', t: 'Cada oferente, un punto de contacto.', d: 'Cafés, hostales y operadores portan el llavero del Chamicero: lleva al turista directo a la oferta formal del negocio.', px: 79, py: 89 },
+]);
+function createTotems() {
+  const copy = $('#snCopy'), stageEl = $('#snStage'), dots = $('#snDots');
+  copy.innerHTML = TOTEMS.map((s) => `<div class="sn-step"><p class="tag">${esc(s.tag)}</p><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div>`).join('');
+  stageEl.innerHTML = TOTEMS.map((s, i) => `<figure class="sn-photo" data-i="${i}"><img src="${esc(s.img)}" alt="Tótem CORPTUR: ${esc(s.where)}" loading="lazy" decoding="async"><figcaption><i></i>${esc(s.where)}</figcaption></figure>`).join('') + '<span class="sn-pulse" id="snPulse"></span>';
+  dots.innerHTML = TOTEMS.map(() => '<i></i>').join('');
+  const pulse = $('#snPulse'); let cur = -1;
+  function setStep(i) {
+    if (i === cur) return; cur = i;
+    $$('i', dots).forEach((d, k) => d.classList.toggle('on', k <= i));
+    const s = TOTEMS[i];
+    pulse.style.left = s.px + '%'; pulse.style.top = s.py + '%';
+    pulse.classList.remove('on'); void pulse.offsetWidth; pulse.classList.add('on');
+  }
+  setStep(0);
+  return Object.freeze({
+    setStep,
+    render(st) {
+      const act = st.ops.filter(isActive).length;
+      $('#snLive').textContent = `${act} oferentes activos · ${st.prods.length} productos`;
+      $('#snLiveSub').textContent = st.status === 'offline' ? 'Respaldo local de la hoja' : `Sincronizado con la hoja · ${st.label.replace(/^En vivo( parcial)? /, '')}`;
+    },
+  });
+}
+
+/* =====================================================================
+   8. ESCENA 3 · Iceberg (vista con datos reales)
+   ===================================================================== */
+function renderIceberg(s) {
+  const prodFor = (k) => s.prods.find((p) => norm(p.name + ' ' + p.op).includes(k));
+  const sub = { 'Páramo de Sabana Rubia': prodFor('sabana rubia'), 'Pozo Azul': prodFor('senderismo'), 'Plaza de Manaure': prodFor('guias') };
+  $('#portalCards').innerHTML = ATR.map((a) => {
+    const p = sub[a.name];
+    return `<div class="pcard"><img src="${esc(a.img)}" alt="" loading="lazy" decoding="async"><small>${esc(a.zone)}</small><b>${esc(a.name)}</b>${p ? `<small>${esc(p.op)}</small>` : ''}</div>`;
+  }).join('');
+  $('#portalCount').textContent = `${s.ops.filter(isActive).length} oferentes activos · ${s.prods.length} productos`;
+  const short = (n) => n.replace(/\s*\(.*\)\s*/, '');
+  $('#tblUni').innerHTML = '<div class="mrow h"><span>Oferente</span><span>Tipo</span><span>Estado</span></div>' + s.ops.slice(0, 5).map((o) =>
+    `<div class="mrow"><span>${esc(short(o.name))}</span><span>${esc(o.cat)}</span><span class="${isActive(o) ? 'st-ok' : 'st-off'}">${esc(o.legal)}</span></div>`).join('');
+  $('#tblCtrl').innerHTML = '<div class="mrow h"><span>Registro</span><span>Regla</span><span>Decisión</span></div>' + s.ops.slice(0, 5).map((o) => {
+    const ok = isActive(o) && /^s[ií]/i.test(o.auth);
+    const rule = !isActive(o) ? 'Oferente inactivo' : ok ? 'Completo' : `Ley 1581 · ${o.pend} campos`;
+    return `<div class="mrow"><span>${esc(short(o.name))}</span><span>${esc(rule)}</span><span class="${ok ? 'st-ok' : isActive(o) ? 'st-rev' : 'st-off'}">${ok ? 'Aprobado' : isActive(o) ? 'Revisar' : 'Retener'}</span></div>`;
+  }).join('');
+}
+
+/* =====================================================================
+   9. ESCENA 4 · Reunión Unificada (simulación en canvas)
+   ===================================================================== */
+function createMeeting(canvas) {
+  let ops = [];
+  function build(list) {
+    const rnd = mulberry32(36), N = list.length;
+    ops = list.map((o, i) => ({ sx: .06 + rnd() * .88, sy: .22 + rnd() * .7, ph: rnd() * 6.28, rev: !isActive(o) || !/^s[ií]/i.test(o.auth), off: !isActive(o), ang: (i / N) * Math.PI * 2 }));
+  }
+  const NODES = {
+    F: { x: .47, y: .56, code: 'GF', lb: 'Formularios', c: '#f5a35f', at: .34 },
+    B: { x: .66, y: .56, code: 'BD', lb: 'Base Unificada', c: '#ef7f2c', at: .5 },
+    C: { x: .66, y: .26, code: 'CD', lb: 'Control de Datos', c: '#e4c48c', at: .64 },
+    T: { x: .88, y: .36, code: 'LS', lb: 'Tablero Ejecutivo', c: '#e4c48c', at: .8 },
+    W: { x: .88, y: .78, code: 'WEB', lb: 'Portal Web', c: '#f5a35f', at: .8 },
+  };
+  const LINKS = [['F', 'B'], ['B', 'C'], ['C', 'B'], ['B', 'T'], ['B', 'W']];
+  let p = 0;
+  const stage = createStage(canvas, (c, w, h, ts) => {
+    c.clearRect(0, 0, w, h);
+    const N = ops.length; if (!N) return;
+    const R = Math.min(w, h), M = { x: w * .22, y: h * .58 }, ring = R * .17;
+    const conv = smooth(range(p, .2, .34));
+    const visited = Math.floor(range(p, 0, .2) * 3.99);
+    const approve = range(p, .66, .8);
+    const P = (n) => ({ x: n.x * w, y: n.y * h });
+    const pos = ops.map((o, i) => {
+      const rr = ring * (.6 + (i % 3) * .2);
+      const jit = (1 - conv) * 2;
+      return { x: lerp(o.sx * w, M.x + Math.cos(o.ang) * rr, conv) + Math.sin(ts * .001 + o.ph) * jit, y: lerp(o.sy * h, M.y + Math.sin(o.ang) * rr, conv) + Math.cos(ts * .0012 + o.ph) * jit };
+    });
+    if (conv > .02) {
+      c.globalAlpha = conv; c.strokeStyle = 'rgba(228,196,140,.45)'; c.setLineDash([3, 5]); c.lineWidth = 1;
+      c.beginPath(); c.arc(M.x, M.y, ring * 1.25, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#e4c48c'; c.font = `600 12px ${MONO}`; c.textAlign = 'center';
+      c.fillText('Reunión Unificada', M.x, M.y + ring * 1.25 + 18);
+    }
+    const wa = 1 - range(p, .2, .26);
+    if (wa > 0) {
+      [0, 1].forEach((k) => {
+        const tt = RM ? .5 : ((ts * .00012) + k * .5) % 1;
+        const seg = Math.floor(tt * 6), f = smooth((tt * 6) % 1);
+        const a = pos[(seg * 2 + k * 5) % N], b = pos[((seg + 1) * 2 + k * 5) % N];
+        const x = lerp(a.x, b.x, f), y = lerp(a.y, b.y, f);
+        c.globalAlpha = wa * .5; c.strokeStyle = '#e4c48c'; c.setLineDash([2, 4]);
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
+        c.globalAlpha = wa; c.fillStyle = 'rgba(228,196,140,.22)'; dot(c, x, y, 10);
+        c.fillStyle = '#e4c48c'; dot(c, x, y, 4.5);
+      });
+    }
+    const alphaOf = (n) => smooth(range(p, n.at, n.at + .06));
+    const fA = alphaOf(NODES.F);
+    if (fA > 0) {
+      const F = P(NODES.F);
+      pos.forEach((q, i) => {
+        const t = RM ? (i % 4) / 4 : (ts * .00035 + i * .137) % 1;
+        c.globalAlpha = fA * .85; c.fillStyle = '#f5a35f';
+        dot(c, lerp(q.x, F.x, t), lerp(q.y, F.y, t) - Math.sin(t * Math.PI) * 14, 1.8);
+      });
+    }
+    LINKS.forEach(([a, b], li) => {
+      const na = NODES[a], nb = NODES[b], al = Math.min(alphaOf(na), alphaOf(nb)); if (al <= 0) return;
+      const A = P(na), B = P(nb), bend = a === 'C' ? 18 : b === 'C' ? -18 : 0;
+      const cx = (A.x + B.x) / 2 + bend, cy = (A.y + B.y) / 2;
+      c.globalAlpha = al; c.strokeStyle = 'rgba(220,190,150,.28)'; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(A.x, A.y); c.quadraticCurveTo(cx, cy, B.x, B.y); c.stroke();
+      for (let k = 0; k < 3; k++) {
+        const t = RM ? (k + 1) / 4 : (ts * .0003 + k / 3 + li * .21) % 1, u = 1 - t;
+        c.fillStyle = (a === 'C' || b === 'T') ? '#e4c48c' : '#ef7f2c';
+        dot(c, u * u * A.x + 2 * u * t * cx + t * t * B.x, u * u * A.y + 2 * u * t * cy + t * t * B.y, 2.4);
+      }
+    });
+    pos.forEach((q, i) => {
+      const o = ops[i];
+      const seen = i < visited && p < .2 ? 1 : 0;
+      let col = mixColor(C_GREY, C_TEAL, Math.max(seen * .6, range(p, .26, .36)));
+      if (approve > 0) col = o.off ? '#ff8a7a' : o.rev ? mixColor(C_TEAL, C_AMBER, approve * .55) : '#ef7f2c';
+      c.globalAlpha = 1; c.fillStyle = col; dot(c, q.x, q.y, 3.4);
+    });
+    Object.values(NODES).forEach((n) => {
+      const al = alphaOf(n); if (al <= 0) return;
+      const { x, y } = P(n), r = R < 420 ? 16 : 22;
+      c.globalAlpha = al; c.fillStyle = '#1c241c'; c.strokeStyle = n.c; c.lineWidth = 2;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = n.c; c.font = `600 ${R < 420 ? 9 : 11}px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(n.code, x, y + 1);
+      c.fillStyle = '#f4ecdc'; c.font = `600 ${R < 420 ? 10 : 12.5}px ${SANS}`; c.textBaseline = 'alphabetic';
+      c.fillText(n.lb, x, y + r + 16);
+    });
+    c.globalAlpha = 1;
+  });
+  return Object.freeze({ setProgress(v) { p = v; stage.invalidate(); }, setOperators(list) { build(list); stage.invalidate(); } });
+}
+
+function createMeetingUI(meeting, scroller) {
+  const list = $('#steps'), detail = $('#s3Detail');
+  list.innerHTML = MEET_STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span><span>${esc(s.t)}</span></button></li>`).join('');
+  let cur = -1, swapT = 0, N = store.get().ops.length, lastP = 0;
+  const roCov = $('#roCov'), roTime = $('#roTime'), roCh = $('#roCh');
+  function readouts(p) {
+    if (p < .2) {
+      roCov.textContent = `${Math.floor(range(p, 0, .2) * 3.99)} de ${N}`;
+      roTime.textContent = `${Math.round(lerp(0, 12, range(p, 0, .2)))} sem.`;
+      roCh.textContent = 'Visita en terreno';
+    } else {
+      roCov.textContent = p >= .66 ? `${Math.round(lerp(3, N, range(p, .66, .8)))} de ${N}` : `3 de ${N}`;
+      roTime.textContent = p >= .34 ? '1 jornada' : 'Convocando';
+      roCh.textContent = p >= .34 ? 'Formularios en vivo' : 'Reunión Unificada';
+    }
+  }
+  function setStep(i) {
+    if (i === cur) return; cur = i;
+    $$('button', list).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    const li = list.children[i]; // en móvil la lista es horizontal: centrar sin mover el scroll vertical
+    if (li && list.scrollWidth > list.clientWidth) list.scrollTo({ left: li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2, behavior: RM ? 'auto' : 'smooth' });
+    detail.classList.add('swap'); clearTimeout(swapT);
+    swapT = setTimeout(() => { detail.querySelector('p').textContent = MEET_STEPS[i].d; detail.classList.remove('swap'); }, RM ? 0 : 140);
+  }
+  function update(p) {
+    lastP = p; meeting.setProgress(p); readouts(p);
+    const i = MEET_BOUNDS.findIndex((b, k) => p >= b && p < (MEET_BOUNDS[k + 1] ?? 1.01));
+    setStep(clamp(i, 0, MEET_STEPS.length - 1));
+  }
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    const i = +b.dataset.i, mid = i === MEET_STEPS.length - 1 ? .97 : (MEET_BOUNDS[i] + MEET_BOUNDS[i + 1]) / 2;
+    const go = scroller(); if (go) go(mid); else update(mid);
+  });
+  return Object.freeze({
+    update,
+    setOperators(ops) { N = ops.length; meeting.setOperators(ops); $('#s3Note').textContent = `Simulación con los ${N} oferentes de la hoja`; readouts(lastP); },
+  });
+}
+
+/* =====================================================================
+   10. ESCENA 5 · Bento
+   ===================================================================== */
+function createBento() {
+  const tabs = $('#tabs'), panels = $('#tabpanels');
+  tabs.innerHTML = ACTORS.map((a, i) => `<button class="chipb" role="tab" id="tab-${a.id}" aria-controls="tp-${a.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(a.label)}</button>`).join('');
+  panels.innerHTML = ACTORS.map((a, i) => `<div class="tabpanel${i === 0 ? ' on' : ''}" role="tabpanel" id="tp-${a.id}" aria-labelledby="tab-${a.id}"><ul>${a.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+  const select = (btn) => {
+    $$('[role=tab]', tabs).forEach((b) => { const on = b === btn; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    $$('.tabpanel', panels).forEach((p) => p.classList.toggle('on', p.id === btn.getAttribute('aria-controls')));
+  };
+  tabs.addEventListener('click', (e) => { const b = e.target.closest('[role=tab]'); if (b) select(b); });
+  tabs.addEventListener('keydown', (e) => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    const all = $$('[role=tab]', tabs), i = all.indexOf(document.activeElement);
+    const n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); select(n);
+  });
+  const kpis = $('#kpis'); let shown = false, last = null;
+  const counters = (s) => [
+    ['Oferentes activos', s.ops.filter(isActive).length, '', ''],
+    ['Productos ofertados', s.prods.length, '', ''],
+    ['Capacidad instalada', capacity(s.ops), '', ''],
+    ['Caracterización completa', charPct(s.ops), '%', 'warn'],
+  ];
+  function paintKpis(s, animate) {
+    kpis.innerHTML = counters(s).map(([l, v, u, cls]) => `<div class="kpi ${cls}"><b data-v="${v}" data-u="${u}">${animate ? 0 : v}${u}</b><small>${esc(l)}</small></div>`).join('');
+    if (!animate) return;
+    const els = $$('b', kpis), t0 = performance.now();
+    const step = (t) => {
+      const k = 1 - Math.pow(1 - clamp((t - t0) / 900), 3);
+      els.forEach((el) => { el.textContent = Math.round(+el.dataset.v * k) + el.dataset.u; });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting && !shown) { shown = true; paintKpis(last, !RM); io.disconnect(); } }, { threshold: .4 }).observe(kpis);
+  $('#rail').insertAdjacentHTML('beforeend', TOOLS_MAP.map((t, i) => {
+    const url = safeUrl(t.url);
+    const inner = `<small>${String(i + 1).padStart(2, '0')} · ${esc(t.k)}</small><b>${esc(t.n)}</b><em class="${url ? '' : 'na'}">${url ? 'Abrir ↗' : 'Interno'}</em>`;
+    return url ? `<a class="tool" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="tool">${inner}</div>`;
+  }).join(''));
+  return Object.freeze({ render(s) { last = s; if (shown) paintKpis(s, false); } });
+}
+
+/* =====================================================================
+   11. ESCENA 6 · Arquitectura en 3 etapas (grafo de SITurismo, limitado a 3 etapas)
+   ===================================================================== */
+const STAGES = Object.freeze([
+  ['Estructura Web', 'Personal Operativo y Operadores alimentan el repositorio inicial en Google Drive. La Página Web abre la ventana pública y los Turistas interactúan con ella.'],
+  ['Arquitectura de Datos', 'La Reunión Unificada nutre la base maestra: formularios y web convergen en la Base de Datos Unificada, Control de Datos valida en doble vía y el Tablero entrega indicadores al despacho.'],
+  ['Ingeniería de Datos', 'Planeación se integra vía INTRANET, la Unificada se segmenta en Base de Operadores y JavaScript la publica en vivo en la Página Web, sin tocar código.'],
+]);
+const MAX_STAGE = STAGES.length;
+const FILTERS = Object.freeze(['ALL', 'CORPTUR', 'OPERADORES', 'TURISTAS', 'PLANEACIÓN']);
+const COL = Object.freeze({ actor: '#b8ad97', store: '#ef7f2c', tool: '#f5a35f', gov: '#e4c48c' });
+// l/h: etapa mínima/máxima · fx/fy: posición relativa · u: actores · m: claves para vincular herramientas
+const NODES = Object.freeze([
+  { id: 'pers', code: 'PO', l: 1, h: 3, fx: .06, fy: .2, lb: 'Personal\nOperativo', c: COL.actor, u: ['CORPTUR'], m: [], d: ['Carga y actualiza archivos en Drive.', 'Opera Control de Datos (AppSheet) para validar y corregir la Base Unificada.'] },
+  { id: 'oper', code: 'OT', l: 1, h: 3, fx: .06, fy: .56, lb: 'Operadores\nTurísticos', c: COL.actor, u: ['OPERADORES'], m: ['caracterizacion', 'legalidad'], d: ['Comparten documentos y catálogo mediante Drive.', 'Diligencian los formularios de Caracterización y Legalidad en la Reunión Unificada.'] },
+  { id: 'tur', code: 'TU', l: 1, h: 3, fx: .94, fy: .62, lb: 'Turistas', c: COL.actor, u: ['TURISTAS'], m: ['satisfaccion'], d: ['Consultan la Página Web.', 'Consultan la web y responden el formulario de satisfacción, que alimenta la Base de Datos Turistas.', 'Consumen la oferta dinámica publicada con JavaScript.'] },
+  { id: 'plan', code: 'PL', l: 3, h: 3, fx: .06, fy: .9, lb: 'Planeación', c: COL.actor, u: ['PLANEACIÓN'], m: [], d: 'Publica insumos de planeación en la INTRANET.' },
+  { id: 'uni', code: 'BU', l: 1, h: 3, fx: .5, fy: .44, lb: 'Base de Datos\nUnificada', c: COL.store, u: ['CORPTUR'], m: ['unificada'], d: ['Google Drive centraliza los archivos del personal y de los operadores, y alimenta la web.', 'Google Sheets consolida formularios, web y Control de Datos en una sola fuente de verdad.', 'Fuente maestra: se segmenta hacia la Base de Datos Operadores y recibe la INTRANET.'] },
+  { id: 'ctrl', code: 'CD', l: 2, h: 3, fx: .27, fy: .2, lb: 'Control de\nDatos', c: COL.gov, u: ['CORPTUR'], m: ['control de datos'], d: 'AppSheet: moderación y calidad de datos, con lectura y escritura sobre la Base Unificada.' },
+  { id: 'fcar', code: 'FC', l: 2, h: 3, fx: .27, fy: .47, lb: 'Form.\nCaracterización', c: COL.tool, u: ['OPERADORES'], m: ['caracterizacion'], d: 'Google Forms: perfil, servicios y capacidad de cada operador.' },
+  { id: 'fleg', code: 'FL', l: 2, h: 3, fx: .27, fy: .66, lb: 'Form.\nLegalidad', c: COL.tool, u: ['OPERADORES'], m: ['legalidad'], d: 'Google Forms: RNT, vigencias, autorización de datos y documentos legales.' },
+  { id: 'bdt', code: 'BT', l: 2, h: 3, fx: .56, fy: .86, lb: 'Base de Datos\nTuristas', c: COL.store, u: ['CORPTUR'], m: [], d: 'Respuestas de satisfacción capturadas desde la web; se integran a la Unificada.' },
+  { id: 'tab', code: 'LS', l: 2, h: 3, fx: .5, fy: .1, lb: 'Tablero de\nCaracterización', c: COL.gov, u: ['CORPTUR'], m: ['tablero'], d: 'Looker Studio: indicadores de caracterización y estado de la oferta para el despacho.' },
+  { id: 'intra', code: 'IN', l: 3, h: 3, fx: .27, fy: .9, lb: 'INTRANET', c: COL.tool, u: ['PLANEACIÓN'], m: ['intranet'], d: 'Sitio interno (Google Sites y Drive) con documentos de Planeación que nutren la Unificada.' },
+  { id: 'bdo', code: 'BO', l: 3, h: 3, fx: .76, fy: .18, lb: 'Base de Datos\nOperadores', c: COL.store, u: ['CORPTUR'], m: [], d: 'Segmento publicable de la Unificada: catálogo depurado de operadores y oferta turística.' },
+  { id: 'js', code: 'JS', l: 3, h: 3, fx: .76, fy: .4, lb: 'JavaScript\n(GViz/CSV)', c: COL.gov, u: ['TURISTAS'], m: ['portal'], d: 'Consume la Base de Operadores en vivo (gviz, CSV, JSON) y renderiza la oferta regional en la web sin tocar código.' },
+  { id: 'web', code: 'WEB', l: 1, h: 3, fx: .74, fy: .64, lb: 'Página Web\n(Google Sites)', c: COL.tool, u: ['TURISTAS'], m: ['portal', 'satisfaccion'], d: ['Sitio público y ventana del destino hacia el visitante.', 'Sitio público; el formulario de turistas alimenta la Base de Datos Turistas.', 'Muestra la oferta dinámica servida por JavaScript.'] },
+]);
+const NB = Object.freeze(Object.fromEntries(NODES.map((n) => [n.id, n])));
+const EDGES_RAW = Object.freeze([['pers', 'uni', 1, 1], ['oper', 'uni', 1, 1], ['uni', 'web', 1, 1], ['tur', 'web', 1, 3, 1], ['pers', 'ctrl', 2, 3], ['ctrl', 'uni', 2, 3, 1], ['oper', 'fcar', 2, 3], ['oper', 'fleg', 2, 3], ['fcar', 'uni', 2, 3], ['fleg', 'uni', 2, 3], ['web', 'bdt', 2, 3], ['bdt', 'uni', 2, 3], ['uni', 'tab', 2, 3], ['plan', 'intra', 3, 3], ['intra', 'uni', 3, 3], ['uni', 'bdo', 3, 3], ['bdo', 'js', 3, 3], ['js', 'web', 3, 3]]);
+const EDGES = Object.freeze(EDGES_RAW.flatMap((e, i) => {
+  const base = { a: e[0], b: e[1], l: e[2], h: e[3], c: e[4] ? .7 : 0, o: i * .13 };
+  return e[4] ? [base, { a: e[1], b: e[0], l: e[2], h: e[3], c: .7, o: i * .13 + .5 }] : [base];
+}));
+
+function createGraph({ onStageRequest }) {
+  const S = { stage: 1, sel: null, filter: 'ALL', hover: null, data: store.get() };
+  const alpha = Object.fromEntries(NODES.map((n) => [n.id, 0]));
+  const pos = {};
+  const vis = (n) => S.stage >= n.l && S.stage <= n.h;
+  const lab = (n) => (n.id === 'uni' && S.stage === 1 ? 'Google\nDrive' : n.lb);
+  const flat = (s) => s.replace(/\n/g, ' ');
+  const desc = (n) => (Array.isArray(n.d) ? n.d[clamp(S.stage - n.l, 0, n.d.length - 1)] : n.d);
+  const canvas = $('#graphCv');
+  const rad = () => (stage.w < 640 ? 17 : 23);
+  const ctrlPt = (e) => { const a = pos[e.a], b = pos[e.b], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; return { x: (a.x + b.x) / 2 - dy / L * e.c * L * .14, y: (a.y + b.y) / 2 + dx / L * e.c * L * .14 }; };
+  const qpt = (a, b, c, t) => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
+
+  const stage = createStage(canvas, (c, w, h, ts) => {
+    c.clearRect(0, 0, w, h);
+    const R = rad(), fs = w < 640 ? 10 : 12, topPad = w < 900 ? 34 : Math.max(96, h * .19);
+    const px = Math.max(42, w * .05), py = Math.max(40, h * .07);
+    NODES.forEach((n) => { pos[n.id] = { x: px + n.fx * (w - 2 * px), y: topPad + n.fy * (h - topPad - py - 22) }; });
+    let settling = false;
+    NODES.forEach((n) => {
+      const f = S.filter === 'ALL' || n.u.includes(S.filter);
+      const t = vis(n) ? (f ? 1 : .22) : 0;
+      alpha[n.id] = RM ? t : alpha[n.id] + (t - alpha[n.id]) * .14;
+      if (Math.abs(t - alpha[n.id]) < .01) alpha[n.id] = t; else settling = true;
+    });
+    EDGES.forEach((e) => {
+      const al = Math.min(alpha[e.a], alpha[e.b]); if (al < .03) return;
+      const A = pos[e.a], B = pos[e.b], C = ctrlPt(e), hl = S.sel && (S.sel === e.a || S.sel === e.b);
+      c.globalAlpha = al; c.strokeStyle = hl ? 'rgba(228,196,140,.9)' : 'rgba(220,190,150,.26)'; c.lineWidth = hl ? 2.2 : 1.3;
+      c.beginPath(); c.moveTo(A.x, A.y); c.quadraticCurveTo(C.x, C.y, B.x, B.y); c.stroke();
+      const p1 = qpt(A, B, C, .62), p2 = qpt(A, B, C, .66), an = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      c.fillStyle = hl ? '#e4c48c' : 'rgba(220,190,150,.55)'; c.save(); c.translate(p1.x, p1.y); c.rotate(an);
+      c.beginPath(); c.moveTo(6, 0); c.lineTo(-4, -3.5); c.lineTo(-4, 3.5); c.fill(); c.restore();
+      for (let i = 0; i < 3; i++) {
+        const t = RM ? (i + 1) / 4 : (ts * .00007 + i / 3 + e.o) % 1, pt = qpt(A, B, C, t);
+        c.fillStyle = hl ? '#ffe0ae' : (i === 1 ? '#e4c48c' : '#ef7f2c'); dot(c, pt.x, pt.y, hl ? 3 : 2.3);
+      }
+    });
+    NODES.forEach((n) => {
+      const a = alpha[n.id]; if (a < .02) return;
+      const { x, y } = pos[n.id], on = S.sel === n.id || S.hover === n.id;
+      c.globalAlpha = a; c.fillStyle = '#1c241c'; c.strokeStyle = on ? '#e4c48c' : n.c; c.lineWidth = on ? 3 : 2;
+      c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fill(); c.stroke();
+      if (S.sel === n.id && !RM) { const k = (ts * .0018) % 1; c.globalAlpha = a * (1 - k); c.beginPath(); c.arc(x, y, R + k * 14, 0, Math.PI * 2); c.stroke(); c.globalAlpha = a; }
+      c.fillStyle = on ? '#e4c48c' : n.c; c.font = `600 ${R * .5}px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(n.code, x, y + 1);
+      c.fillStyle = '#f4ecdc'; c.font = `600 ${fs}px ${SANS}`; c.textBaseline = 'alphabetic';
+      lab(n).split('\n').forEach((s, i) => c.fillText(s, x, y + R + 15 + i * (fs + 2)));
+    });
+    c.globalAlpha = 1;
+    if (RM && settling) stage.invalidate();
+  });
+
+  function hit(ev) {
+    const r = canvas.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, R = rad() + 8;
+    let best = null, bd = 1e9;
+    NODES.forEach((n) => { if (alpha[n.id] < .2 || !pos[n.id]) return; const d = Math.hypot(pos[n.id].x - x, pos[n.id].y - y); if (d < R && d < bd) { bd = d; best = n.id; } });
+    return best;
+  }
+  canvas.addEventListener('click', (e) => { const id = hit(e); if (id) select(id); else { S.sel = null; closeDrawer(); stage.invalidate(); } });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const h = hit(e); if (h !== S.hover) { S.hover = h; canvas.style.cursor = h ? 'pointer' : 'default'; stage.invalidate(); } });
+  canvas.addEventListener('pointerleave', () => { S.hover = null; stage.invalidate(); });
+
+  const drawer = $('#drawer'), body = $('#drawerBody');
+  const ln = (a, b) => `<div class="ln"><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+  const short = (n) => n.replace(/\s*\(.*\)\s*/, '');
+  function sample(id) {
+    const o = S.data.ops, pr = S.data.prods;
+    switch (id) {
+      case 'tab': return [['Oferentes activos', `${o.filter(isActive).length} de ${o.length}`], ['Oferentes activos (%)', activePct(o) + '%'], ['Productos ofertados', pr.length], ['Capacidad instalada', capacity(o) + ' personas'], ['Caracterización completa', charPct(o) + '%'], ['Aves registradas', S.data.birds.length], ['Satisfacción turistas', '4,6 / 5 (muestra)']];
+      case 'ctrl': return [['Oferentes inactivos', o.filter((x) => !isActive(x)).length], ['Autorización Ley 1581 pendiente', o.filter((x) => !/^s[ií]/i.test(x.auth)).length], ['Campos por diligenciar', o.reduce((s, x) => s + (x.pend || 0), 0)], ['Sin Instagram', o.filter((x) => !igHandle(x.ig)).length], ['Duplicados por nombre', o.length - new Set(o.map((x) => norm(x.name))).size]];
+      case 'bdt': return [['T-0231 · Valledupar', 'Satisfacción 5'], ['T-0232 · Bogotá', 'Satisfacción 4'], ['T-0233 · Barranquilla', 'Satisfacción 5'], ['Muestra ilustrativa', '']];
+      case 'fleg': return o.map((x) => [short(x.name), `Ley 1581: ${x.auth}`]);
+      case 'oper': case 'fcar': case 'bdo': case 'uni': return o.map((x) => [short(x.name), x.legal === 'Activo' ? x.cat : x.legal]);
+      case 'web': case 'js': case 'tur': return pr.map((x) => [x.name, short(x.op)]);
+      case 'plan': case 'intra': return [['Plan de Desarrollo Turístico', 'Documento'], ['Calendario de eventos 2027', 'Documento'], ['Actas de comité', 'Carpeta Drive']];
+      case 'pers': return [['Actualiza catálogo y soportes', 'Drive y AppSheet']];
+      default: return [];
+    }
+  }
+  function flows(id) {
+    const live = (e) => e.l <= S.stage && S.stage <= e.h;
+    const inn = [...new Set(EDGES.filter((e) => e.b === id && live(e)).map((e) => flat(lab(NB[e.a]))))];
+    const out = [...new Set(EDGES.filter((e) => e.a === id && live(e)).map((e) => flat(lab(NB[e.b]))))];
+    return (inn.length ? `<li>Recibe de: ${esc(inn.join(', '))}</li>` : '') + (out.length ? `<li>Envía a: ${esc(out.join(', '))}</li>` : '');
+  }
+  function recs(n) {
+    return TOOLS_MAP.filter((t) => n.m.some((k) => norm(t.n).includes(k))).map((t) => {
+      const u = safeUrl(t.url);
+      return `<div class="rec"><b>${esc(t.n)}</b><span class="t">${esc(t.k)}</span>${u ? `<br><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Abrir herramienta ↗</a>` : ''}</div>`;
+    }).join('');
+  }
+  function paintDrawer() {
+    const n = NB[S.sel]; if (!n) return;
+    const rc = recs(n), sm = sample(n.id);
+    body.innerHTML = `<p class="code">${esc(n.code)} · Etapa ${S.stage}</p><h3>${esc(flat(lab(n)))}</h3><p style="margin-top:8px">${esc(desc(n))}</p>
+      <h4>Flujo en esta etapa</h4><ul>${flows(n.id) || '<li>Sin flujos activos</li>'}</ul>
+      ${rc ? `<h4>Herramienta vinculada</h4>${rc}` : ''}
+      ${sm.length ? `<h4>${n.id === 'tab' ? 'Indicadores en vivo' : 'Datos sincronizados'}</h4>${sm.map((x) => ln(x[0], x[1])).join('')}` : ''}`;
+  }
+  function select(id) {
+    const n = NB[id]; if (!n) return;
+    if (S.stage < n.l) { onStageRequest(n.l); setStage(n.l); }
+    S.sel = id; paintDrawer();
+    drawer.classList.add('open'); drawer.scrollTop = 0; stage.invalidate();
+  }
+  function closeDrawer() { drawer.classList.remove('open'); }
+  $('#drawerX').addEventListener('click', () => { S.sel = null; closeDrawer(); stage.invalidate(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) { S.sel = null; closeDrawer(); stage.invalidate(); } });
+
+  const bar = $('#s5bar'), cap = $('#s5cap');
+  bar.innerHTML = `<div class="grp" role="group" aria-label="Etapas">${STAGES.map((s, i) => `<button class="chipb" type="button" data-stage="${i + 1}" aria-pressed="false">${i + 1} · ${esc(s[0])}</button>`).join('')}</div>
+    <span class="sp"></span><div class="grp" role="group" aria-label="Filtrar por actor">${FILTERS.map((f) => `<button class="chipb f" type="button" data-filter="${esc(f)}" aria-pressed="${f === 'ALL'}">${f === 'ALL' ? 'Todos' : esc(f)}</button>`).join('')}</div>`;
+  bar.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-stage]'), f = e.target.closest('[data-filter]');
+    if (s) { const n = +s.dataset.stage; if (!onStageRequest(n)) setStage(n); }
+    if (f) { S.filter = f.dataset.filter; $$('[data-filter]', bar).forEach((b) => b.setAttribute('aria-pressed', b === f)); stage.invalidate(); }
+  });
+  let capT = 0;
+  function paintCaption(animate) {
+    const [t, d] = STAGES[S.stage - 1];
+    const write = () => { cap.innerHTML = `<b>${esc(t)}</b><p>${esc(d)}</p>`; cap.classList.remove('swap'); };
+    if (!animate || RM) { write(); return; }
+    cap.classList.add('swap'); clearTimeout(capT); capT = setTimeout(write, 140);
+  }
+  function setStage(n) {
+    n = clamp(n, 1, MAX_STAGE); if (n === S.stage && cap.innerHTML) return;
+    S.stage = n;
+    $$('[data-stage]', bar).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.stage === n));
+    if (S.sel && !vis(NB[S.sel])) { S.sel = null; closeDrawer(); } else if (S.sel) paintDrawer();
+    paintCaption(true); stage.invalidate();
+  }
+  S.stage = 0; setStage(1);
+  return Object.freeze({ setStage, setData(d) { S.data = d; if (S.sel) paintDrawer(); } });
+}
+
+/* =====================================================================
+   12. DIÁLOGOS (video DTI y hoja de ruta)
+   ===================================================================== */
+function createDialog(dlg, { onOpen, onClose } = {}) {
+  let closing = 0;
+  const close = () => {
+    if (!dlg.open) return;
+    dlg.classList.remove('in'); clearTimeout(closing);
+    closing = setTimeout(() => { dlg.close(); window.__lenis?.start(); if (onClose) onClose(); }, RM ? 0 : 200);
+  };
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) close(); });
+  return Object.freeze({
+    open() { clearTimeout(closing); if (onOpen) onOpen(); window.__lenis?.stop(); dlg.showModal(); requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('in'))); },
+    close,
+  });
+}
+
+/* =====================================================================
+   13. COREOGRAFÍA DE SCROLL (Lenis + GSAP ScrollTrigger)
+   ===================================================================== */
+function setupMotion({ hero, meetUI, totems }) {
+  const canMove = !RM && window.gsap && window.ScrollTrigger;
+  if (!canMove) { hero.setProgress(1); meetUI.update(1); return false; }
+  document.documentElement.classList.add('motion');
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* Lenis: un solo driver de scroll sincronizado con el ticker de GSAP */
+  if (window.Lenis) {
+    const lenis = new Lenis({ autoRaf: false, lerp: .1, anchors: true, stopInertiaOnNavigate: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    window.__lenis = lenis;
+  }
+
+  /* Escena 1: capas de texto + gemelo 3D */
+  const L = $$('.s1-layer');
+  gsap.set(L.slice(1), { autoAlpha: 0, y: 28, filter: 'blur(6px)' });
+  const proxy = { p: 0 };
+  gsap.timeline({ scrollTrigger: { trigger: '#s1', start: 'top top', end: 'bottom bottom', scrub: 1 } })
+    .to(proxy, { p: 1, duration: .8, ease: 'none', onUpdate: () => hero.setProgress(proxy.p) }, .08)
+    .to('.s1-bg img', { scale: 1.18, yPercent: 6, duration: 1, ease: 'none' }, 0)
+    .to('.s1-bg', { autoAlpha: .35, duration: .4, ease: 'none' }, .4)
+    .to(L[0], { autoAlpha: 0, y: -28, filter: 'blur(6px)', duration: .1, ease: 'power2.inOut' }, .1)
+    .to(L[1], { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: .1, ease: 'power3.out' }, .2)
+    .to(L[1], { autoAlpha: 0, y: -28, filter: 'blur(6px)', duration: .1, ease: 'power2.inOut' }, .48)
+    .to(L[2], { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: .1, ease: 'power3.out' }, .58)
+    .to({}, { duration: .12 }, .88);
+
+  /* Escena 2: galería horizontal pineada (vertical a horizontal) */
+  const gal = $('#gal');
+  const dist = () => Math.max(0, gal.scrollWidth - window.innerWidth);
+  const pan = gsap.to(gal, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#sT', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
+  $$('.gp-media', gal).forEach((m) => {
+    gsap.fromTo(m, { clipPath: 'inset(8% 0% 8% 38% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none', scrollTrigger: { trigger: m, containerAnimation: pan, start: 'left 98%', end: 'left 52%', scrub: true } });
+    const inner = m.firstElementChild;
+    gsap.fromTo(inner, { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: m, containerAnimation: pan, start: 'left right', end: 'right left', scrub: true } });
+  });
+
+  /* Escena 2B: red de tótems (fotos que se revelan con clip-path, texto con blur) */
+  const SP = $$('.sn-photo'), SS = $$('.sn-step');
+  gsap.set(SP.slice(1), { clipPath: 'inset(100% 0% 0% 0% round 16px)' });
+  gsap.set(SS.slice(1), { autoAlpha: 0, y: 22, filter: 'blur(4px)' });
+  const tn = gsap.timeline({ scrollTrigger: { trigger: '#sN', start: 'top top', end: 'bottom bottom', scrub: 1,
+    onUpdate: (st) => totems.setStep(Math.min(TOTEMS.length - 1, Math.floor(st.progress * TOTEMS.length * .999 + .12))) } });
+  SP.forEach((ph) => tn.fromTo(ph.firstElementChild, { scale: 1.12 }, { scale: 1, duration: .25, ease: 'none' }, (+ph.dataset.i) * .23));
+  for (let i = 1; i < TOTEMS.length; i++) {
+    const at = i * .23;
+    tn.to(SP[i], { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: .12, ease: 'power2.inOut' }, at - .06)
+      .to(SS[i - 1], { autoAlpha: 0, y: -22, filter: 'blur(4px)', duration: .05, ease: 'power2.inOut' }, at - .06)
+      .to(SS[i], { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: .06, ease: 'power3.out' }, at - .01);
+  }
+  tn.to({}, { duration: .1 }, .92);
+
+  /* Escena 3: iceberg pineado */
+  const IC = $$('.ice-copy'), MT = $$('.ice-meter span');
+  gsap.set(IC.slice(1), { autoAlpha: 0, y: 24 }); gsap.set(MT[1], { autoAlpha: 0 });
+  gsap.set('.ice-depth', { clipPath: 'inset(0% 0% 100% 0%)' });
+  gsap.timeline({ scrollTrigger: { trigger: '#s2', start: 'top top', end: '+=260%', pin: true, scrub: 1, anticipatePin: 1 } })
+    .to('.ice-surface .portal', { scale: .97, duration: .3, ease: 'none' }, 0)
+    .to('.ice-stage', { yPercent: -50, duration: .62, ease: 'power1.inOut' }, .3)
+    .to('.ice-depth', { clipPath: 'inset(0% 0% 0% 0%)', duration: .5, ease: 'none' }, .34)
+    .to(MT[0], { autoAlpha: 0, duration: .04 }, .5).to(MT[1], { autoAlpha: 1, duration: .04 }, .52)
+    .to(IC[0], { autoAlpha: 0, y: -24, duration: .06, ease: 'power2.inOut' }, .3)
+    .to(IC[1], { autoAlpha: 1, y: 0, duration: .08, ease: 'power3.out' }, .36)
+    .to(IC[1], { autoAlpha: 0, y: -24, duration: .06, ease: 'power2.inOut' }, .7)
+    .to(IC[2], { autoAlpha: 1, y: 0, duration: .08, ease: 'power3.out' }, .76)
+    .to({}, { duration: .1 }, .9);
+
+  /* Escena 4: simulación de la Reunión Unificada */
+  const mp = { p: 0 };
+  gsap.timeline({ scrollTrigger: { trigger: '#s3', start: 'top top', end: 'bottom bottom', scrub: .8 } })
+    .to(mp, { p: 1, duration: 1, ease: 'none', onUpdate: () => meetUI.update(mp.p) });
+
+  /* Bento: revelado escalonado de celdas */
+  gsap.from('.cell', { y: 36, autoAlpha: 0, duration: .7, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: '.bento', start: 'top 80%', once: true } });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  return true;
+}
+
+function makeScroller(selector) {
+  return () => {
+    if (!document.documentElement.classList.contains('motion')) return null;
+    const el = $(selector);
+    return (frac) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const target = top + (el.offsetHeight - window.innerHeight) * clamp(frac);
+      if (window.__lenis) window.__lenis.scrollTo(target, { duration: 1.1 }); else window.scrollTo({ top: target, behavior: 'smooth' });
+    };
+  };
+}
+
+/* =====================================================================
+   14. ARRANQUE
+   ===================================================================== */
+(function init() {
+  const hero = createHero();
+  const gallery = createGallery();
+  const totems = createTotems();
+  const meeting = createMeeting($('#meetCv'));
+  const meetUI = createMeetingUI(meeting, makeScroller('#s3'));
+  const bento = createBento();
+  const s5Scroller = makeScroller('#s5');
+  const graph = createGraph({ onStageRequest(n) { const go = s5Scroller(); if (!go) return false; go((n - .5) / MAX_STAGE); return true; } });
+
+  const moving = setupMotion({ hero, meetUI, totems });
+  if (moving) ScrollTrigger.create({ trigger: '#s5', start: 'top top', end: 'bottom bottom', onUpdate: (st) => graph.setStage(1 + Math.min(MAX_STAGE - 1, Math.floor(st.progress * MAX_STAGE))) });
+
+  const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
+  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = RM ? '0ms' : `${(i % 6) * 60}ms`; io.observe(el); });
+
+  const slot = $('#videoSlot');
+  const video = createDialog($('#dlgVideo'), {
+    onOpen() { slot.innerHTML = `<iframe src="${esc(CONFIG.VIDEO_URL)}" title="Referente Destino Turístico Inteligente" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; },
+    onClose() { slot.innerHTML = ''; },
+  });
+  $('#openVideo').addEventListener('click', video.open);
+  $('#road').innerHTML = ROADMAP.map((r, i) => `<li><span>${i + 1}</span><div><small>${esc(r.w)}</small><b>${esc(r.t)}</b><p>${esc(r.d)}</p></div></li>`).join('');
+  const road = createDialog($('#dlgRoad'));
+  $('#openRoad').addEventListener('click', road.open);
+
+  const syncBtn = $('#sync'), syncTx = $('#syncTx');
+  let lastOps = null;
+  store.sub((s) => {
+    syncBtn.dataset.s = s.status; syncTx.textContent = s.label;
+    if (s.ops !== lastOps) { lastOps = s.ops; hero.setOperators(s.ops); meetUI.setOperators(s.ops); }
+    gallery.render(s); totems.render(s); renderIceberg(s); bento.render(s); graph.setData(s);
+    if (moving) ScrollTrigger.refresh();
+  });
+  if (!moving) meetUI.update(1);
+  syncBtn.addEventListener('click', sync);
+  sync();
+  const iv = setInterval(() => { if (!document.hidden) sync(); }, CONFIG.REFRESH_MS);
+  addEventListener('pagehide', () => clearInterval(iv));
+})();
+</script>
+</body>
+</html>
