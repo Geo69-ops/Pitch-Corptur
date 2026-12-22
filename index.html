@@ -74,7 +74,6 @@ img,video{display:block;max-width:100%}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--teal);color:var(--on-teal)}
 .btn-ghost{background:rgba(15,21,17,.45);color:var(--ink);border-color:var(--line-2);backdrop-filter:blur(8px)}
-.btn-amber{background:var(--amber);color:var(--on-amber)}
 .btn svg{width:18px;height:18px}
 .chipb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:600 13px var(--f-sans);cursor:pointer;text-decoration:none;transition:transform 160ms var(--ease-out),background-color 180ms var(--ease-out),border-color 180ms var(--ease-out),color 180ms var(--ease-out)}
 .chipb:active{transform:scale(.97)}
@@ -83,17 +82,14 @@ img,video{display:block;max-width:100%}
 @media (hover:hover) and (pointer:fine){
   .btn-primary:hover{background:#f59447}
   .btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.32)}
-  .btn-amber:hover{background:#efd4a4}
   .chipb:hover:not([aria-pressed="true"]):not([aria-selected="true"]){background:rgba(255,255,255,.08);border-color:var(--line-2)}
   .sync:hover{border-color:var(--line-2)}
 }
 
 /* ---------- Tipografía ---------- */
 .eyebrow{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.2em;color:var(--amber)}
-.eyebrow.hook{font-size:13px;letter-spacing:.14em;line-height:1.6;max-width:46ch;color:var(--teal-2)}
 h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 h1{font-size:clamp(2.1rem,3.5vw,3.5rem)}
-h1 .l2{display:block}
 h2{font-size:clamp(2rem,3.8vw,3.3rem)}
 h3{font-size:clamp(1.2rem,1.6vw,1.45rem);letter-spacing:-.02em;line-height:1.15}
 .lede{font-size:clamp(1.05rem,1.35vw,1.22rem);color:#d2c7b2;max-width:48ch;line-height:1.55}
@@ -119,13 +115,17 @@ h3{font-size:clamp(1.2rem,1.6vw,1.45rem);letter-spacing:-.02em;line-height:1.15}
 .s1-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
 .s1-quote{font-size:clamp(1.55rem,2.5vw,2.25rem);font-weight:700;letter-spacing:-.022em;line-height:1.22;text-wrap:pretty}
 .s1-quote em{font-style:italic;color:var(--teal);padding-bottom:2px}
-.pillars{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
-.pillars li{font:500 13px var(--f-mono);padding:7px 12px;border-radius:var(--r-pill);border:1px solid rgba(239,127,44,.35);color:var(--teal-2);background:rgba(15,21,17,.6)}
+.s1-hook{font-size:clamp(1.9rem,3.3vw,3.1rem);line-height:1.12;max-width:17ch}
+.s1-hook em{display:block;margin-top:.45em}
 .s1-art{position:relative;height:min(80dvh,740px);min-height:380px}
 .s1-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .s1-art #heroGl{-webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 50% 52%,#000 58%,transparent 100%)}
 .s1-legend{position:absolute;right:6px;bottom:4px;display:flex;gap:18px;font:500 12px var(--f-mono);color:var(--soft)}
 .s1-legend span{display:inline-flex;align-items:center;gap:6px}
+.dome-full .s1-grid{position:static}
+.dome-full .s1-art{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:1;z-index:1}
+.dome-full .s1-art #heroGl{-webkit-mask-image:radial-gradient(ellipse 78% 74% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 78% 74% at 50% 52%,#000 62%,transparent 100%)}
+.dome-full .s1-legend{left:clamp(20px,4vw,56px);right:auto;bottom:clamp(20px,3vh,32px);display:flex}
 .s1-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
 @media (max-width:900px){
   .s1-grid{grid-template-columns:1fr;align-content:start}
@@ -134,36 +134,6 @@ h3{font-size:clamp(1.2rem,1.6vw,1.45rem);letter-spacing:-.02em;line-height:1.15}
   .s1-legend{display:none}
 }
 
-/* ============ ESCENA 2 · TERRITORIO (galería horizontal) ============ */
-#sT{position:relative;background:var(--bg);overflow:hidden}
-.gal{display:flex;align-items:center;gap:clamp(14px,2vw,28px);height:100dvh;padding:calc(var(--nav-h) + 16px) clamp(20px,4vw,56px) 28px;width:max-content;will-change:transform}
-html:not(.motion) .gal{width:auto;height:auto;min-height:100dvh;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
-html:not(.motion) .gp{scroll-snap-align:center}
-.gp{flex:none;display:grid;grid-template-rows:1fr auto;gap:12px;height:min(74dvh,720px)}
-.gp-intro{width:min(520px,82vw);grid-template-rows:auto;align-content:center;gap:22px}
-.gp-intro h2{font-size:clamp(2rem,3.6vw,3.2rem)}
-.gp-media{position:relative;height:100%;aspect-ratio:4/5;border-radius:var(--r-surface);overflow:hidden;background:#1a221b;border:1px solid var(--line)}
-.gp.v .gp-media{aspect-ratio:9/16}
-.gp.sq .gp-media{aspect-ratio:1/1}
-.gp.wd .gp-media{aspect-ratio:4/3}
-.gp-media img,.gp-media video{position:absolute;top:-2%;left:-8%;width:116%;max-width:none;height:104%;object-fit:cover;will-change:transform}
-.gp figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:100%}
-.gp figcaption b{font-size:15px;letter-spacing:-.01em;line-height:1.25}
-.gp figcaption small{display:block;font:500 12px var(--f-mono);color:var(--soft);margin-top:2px}
-.gp figcaption a{font:600 12.5px var(--f-mono);color:var(--teal);text-decoration:none;white-space:nowrap;padding:4px 0}
-@media (hover:hover) and (pointer:fine){.gp figcaption a:hover{text-decoration:underline;text-underline-offset:3px}}
-.gp-birds{width:min(440px,80vw);grid-template-rows:1fr auto}
-.birds{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr;gap:10px;height:100%}
-.birds figure{position:relative;border-radius:var(--r-cell);overflow:hidden;border:1px solid var(--line);background:#1a221b}
-.birds figure:first-child{grid-row:1/3}
-.birds img{width:100%;height:100%;object-fit:cover}
-.birds figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font:600 12px var(--f-sans);background:linear-gradient(0deg,rgba(15,21,17,.9),transparent)}
-.play{display:inline-flex;align-items:center;gap:8px}
-.gp-ig{width:min(560px,86vw);grid-template-rows:auto;align-content:center;gap:18px}
-.gp-ig h3{font-size:clamp(1.6rem,2.6vw,2.3rem)}
-.handles{display:flex;flex-wrap:wrap;gap:8px}
-.handles a{font:500 12.5px var(--f-mono)}
-@media (max-width:900px){.gp{height:62dvh}.gp-media{border-radius:12px}}
 
 /* ============ ESCENA 2B · RED DE TÓTEMS NFC ============ */
 #sN{--track:420dvh;background:radial-gradient(70% 60% at 80% 40%,rgba(47,90,60,.35),transparent 70%),var(--bg)}
@@ -201,68 +171,6 @@ html:not(.motion) .sn-photo{position:relative;aspect-ratio:4/5}
   .sn-live{display:none}
 }
 
-/* ============ ESCENA 3 · ICEBERG ============ */
-.motion .s2-copy{display:block;min-height:360px}
-html:not(.motion) .waterline{position:relative;top:0}
-.waterline{position:absolute;left:0;right:0;top:50%;height:0;border-top:1px dashed rgba(245,163,95,.55);z-index:2}
-.waterline span{position:absolute;right:14px;top:-26px;font:500 12px var(--f-mono);color:var(--teal-2);background:#1a221b;padding:3px 9px;border-radius:var(--r-pill);border:1px solid rgba(245,163,95,.35)}
-.pcard{position:relative;border-radius:var(--r-cell);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;border:1px solid var(--line);min-height:150px;overflow:hidden;isolation:isolate}
-.pcard:first-child{grid-row:1/3}
-.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.pcard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(15,21,17,.92) 8%,rgba(15,21,17,.15) 62%)}
-.pcard b{font-size:15px;line-height:1.25}
-.pcard small{font:500 12px var(--f-mono);color:#e6dcc8}
-.machine{height:100%;display:grid;grid-template-rows:auto 1fr 1fr;gap:14px;padding-top:28px}
-.machine-head{font:500 13px var(--f-mono);color:var(--soft)}
-.mblock{border-radius:var(--r-cell);border:1px solid rgba(239,127,44,.3);background:rgba(15,21,17,.6);padding:14px 16px;display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:0;overflow:hidden}
-.mblock.gov{border-color:rgba(228,196,140,.35)}
-.mblock header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.mblock header b{font-size:15px}
-.mblock header span{font:500 12px var(--f-mono);color:var(--soft)}
-.mtable{font:400 12.5px var(--f-mono);display:grid;gap:2px;align-content:start;overflow:hidden}
-.mrow{display:grid;grid-template-columns:1.6fr 1.1fr .8fr;gap:10px;padding:5px 0;color:#ddd2bd}
-.mrow + .mrow{border-top:1px solid rgba(255,255,255,.06)}
-.mrow.h{color:var(--soft)}
-.mrow > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-ok{color:var(--green)}.st-rev{color:var(--amber)}.st-off{color:#ff8a7a}
-@media (max-width:900px){
-  .motion .s2-copy{min-height:250px}
-}
-
-/* ============ ESCENA 4 · REUNIÓN UNIFICADA ============ */
-#s3{--track:460dvh;background:#121a14}
-.s3-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);min-height:100dvh;align-items:center;padding-top:calc(var(--nav-h) + 8px);padding-bottom:24px}
-.s3-side{display:grid;gap:22px;align-content:center}
-.s3-side h2{font-size:clamp(1.8rem,3vw,2.6rem)}
-.steps{list-style:none;display:grid;gap:4px}
-.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:22px 1fr;gap:10px;width:100%;padding:9px 12px;border-radius:var(--r-cell);cursor:pointer;color:var(--soft);font:600 14.5px var(--f-sans);transition:transform 160ms var(--ease-out),background-color 200ms var(--ease-out),color 200ms var(--ease-out)}
-.steps button:active{transform:scale(.97)}
-.steps button span:first-child{font:500 12px var(--f-mono);padding-top:2px}
-.steps button[aria-current="step"]{background:rgba(239,127,44,.1);color:var(--ink)}
-.steps button[aria-current="step"] span:first-child{color:var(--teal)}
-.steps button:focus-visible{outline:2px solid var(--amber)}
-@media (hover:hover) and (pointer:fine){.steps button:hover{color:var(--ink)}}
-.s3-detail{min-height:96px;transition:filter 220ms var(--ease-out),opacity 220ms var(--ease-out)}
-.s3-detail p{color:#ddd2bd;max-width:44ch}
-.swap{filter:blur(2px);opacity:.35}
-.s3-stage{position:relative;height:min(80dvh,700px);min-height:380px;border-radius:var(--r-surface);border:1px solid var(--line);background:radial-gradient(80% 70% at 30% 50%,rgba(239,127,44,.07),transparent 70%),#141b15;overflow:hidden}
-.s3-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.readout{position:absolute;left:14px;right:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;z-index:2;pointer-events:none}
-.readout div{display:grid;gap:1px;padding:8px 12px;border-radius:var(--r-cell);background:rgba(15,21,17,.78);border:1px solid var(--line);min-width:132px}
-.readout small{font:500 11.5px var(--f-mono);color:var(--soft)}
-.readout b{font:600 17px var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
-.readout b.t{color:var(--teal)}.readout b.a{color:var(--amber)}
-.s3-note{position:absolute;right:14px;bottom:12px;font:400 11.5px var(--f-mono);color:var(--soft);z-index:2}
-@media (max-width:900px){
-  .s3-grid{grid-template-columns:1fr;align-content:start;gap:14px}
-  .steps{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}
-  .steps button{grid-template-columns:auto auto;white-space:nowrap}
-  .s3-stage{height:46dvh;min-height:300px}
-  .s3-side h2{font-size:1.55rem}
-  .readout div{min-width:0}
-  .readout b{font-size:14px}
-}
-
 /* ============ ESCENA 6 · ARQUITECTURA ============ */
 #s5{--track:330dvh;background:linear-gradient(180deg,var(--bg),#121a14 40%,var(--bg))}
 .s5-shell{display:grid;grid-template-rows:auto auto 1fr;min-height:100dvh;padding-top:calc(var(--nav-h) + 4px)}
@@ -298,31 +206,24 @@ html:not(.motion) .waterline{position:relative;top:0}
   .s5-bar .sp{display:none}
 }
 
-/* ============ ESCENA 7 · CIERRE ============ */
-#s6{padding:clamp(96px,16vh,180px) 0 72px;position:relative;overflow:hidden;isolation:isolate}
-.s6-bg{position:absolute;inset:0;z-index:-1}
-.s6-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:.3}
-.s6-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0%,rgba(15,21,17,.7) 40%,var(--bg) 100%)}
-.s6-inner{position:relative;display:grid;gap:40px;justify-items:center;text-align:center}
-.s6-inner h2{max-width:18ch;font-size:clamp(2.2rem,4.6vw,4rem)}
-.impact{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;width:100%;text-align:left;border-top:1px solid var(--line)}
-.impact li{display:grid;grid-template-columns:44px 1fr;gap:6px 14px;padding:24px 20px 24px 0}
-.impact li:nth-child(odd){padding-right:32px;border-right:1px solid var(--line)}
-.impact li:nth-child(even){padding-left:32px}
-.impact li:nth-child(n+3){border-top:1px solid var(--line)}
-.impact span{grid-row:1/3;font:600 14px var(--f-mono);color:var(--teal);padding-top:3px}
-.impact b{font-size:1.15rem;letter-spacing:-.015em}
-.impact p{color:#c2b7a1;font-size:15px}
+/* ============ PROPUESTA ECONÓMICA ============ */
+#sPr{padding:clamp(96px,16vh,180px) 0 120px;background:radial-gradient(70% 55% at 50% 0%,rgba(47,90,60,.42),transparent 70%),var(--bg)}
+.pr-inner{display:grid;gap:clamp(22px,3.6vh,36px);justify-items:center;text-align:center}
+.pr-inner h2{max-width:20ch;font-size:clamp(2rem,4.2vw,3.6rem)}
+.pr-price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 16px;line-height:1}
+.pr-price b{font:700 clamp(3.2rem,8vw,6.6rem)/1 var(--f-mono);letter-spacing:-.04em;color:var(--teal);font-variant-numeric:tabular-nums}
+.pr-price span{font:600 clamp(1.05rem,1.8vw,1.5rem) var(--f-mono);color:var(--teal-2);letter-spacing:.04em}
+.pr-inner .lede{max-width:64ch;text-wrap:balance}
+.pr-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1040px;width:100%;text-align:left}
+.pr-list li{display:grid;gap:6px;align-content:start;padding:20px 22px;border-radius:var(--r-surface);border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.pr-list b{font-size:1.08rem;letter-spacing:-.015em}
+.pr-list p{color:var(--soft);font-size:14.5px;line-height:1.5}
+@media (max-width:900px){.pr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pr-list{grid-template-columns:1fr}}
 .reveal{opacity:0;transform:translateY(18px);filter:blur(4px);transition:opacity 600ms var(--ease-out),transform 600ms var(--ease-out),filter 600ms var(--ease-out)}
 .reveal.in{opacity:1;transform:none;filter:none}
 footer{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-@media (max-width:760px){
-  .impact{grid-template-columns:1fr}
-  .impact li,.impact li:nth-child(odd),.impact li:nth-child(even){padding:20px 0;border-right:0}
-  .impact li:nth-child(n+2){border-top:1px solid var(--line)}
-}
-
 /* ============ Diálogos ============ */
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:none;max-height:none}
 dialog::backdrop{background:rgba(6,9,7,.78);backdrop-filter:blur(6px);opacity:0;transition:opacity 220ms var(--ease-out)}
@@ -334,26 +235,10 @@ dialog.in::backdrop{opacity:1}
 .dlg-video header b{font-size:15px}
 .ratio{position:relative;aspect-ratio:16/9;background:#0c120e}
 .ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.dlg-road{margin:0 0 0 auto;height:100dvh;width:min(520px,100vw)}
-.dlg-road .panel{height:100%;overflow-y:auto;overscroll-behavior:contain;background:#1a221b;border-left:1px solid var(--line);padding:clamp(22px,3vw,36px);transform:translateX(100%);transition:transform 260ms var(--ease-drawer)}
-.dlg-road.in .panel{transform:none}
-.dlg-road h3{font-size:1.7rem;margin:6px 0 10px;padding-right:44px}
 .x{position:absolute;top:16px;right:16px}
-.road{list-style:none;display:grid;margin-top:26px;position:relative}
-.road::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,var(--amber),var(--teal) 30%,rgba(239,127,44,.15))}
-.road li{position:relative;display:grid;grid-template-columns:32px 1fr;gap:14px;padding:0 0 26px}
-.road li > span{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-mono);background:#1a221b;border:1px solid rgba(239,127,44,.5);color:var(--teal);position:relative}
-.road li:first-child > span{background:var(--amber);color:var(--on-amber);border-color:var(--amber)}
-.road b{display:block;font-size:16px;letter-spacing:-.01em}
-.road small{display:block;font:500 12px var(--f-mono);color:var(--amber);margin:2px 0 4px}
-.road p{color:var(--soft);font-size:14.5px}
-.dlg-road.in .road li{animation:rise 420ms var(--ease-out) both}
-.dlg-road.in .road li:nth-child(2){animation-delay:50ms}.dlg-road.in .road li:nth-child(3){animation-delay:100ms}.dlg-road.in .road li:nth-child(4){animation-delay:150ms}.dlg-road.in .road li:nth-child(5){animation-delay:200ms}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .dlg-video .panel,.dlg-road .panel,.drawer,.tabpanel,.reveal,.s3-detail,.s5-cap{transition-duration:1ms!important}
+  .dlg-video .panel,.drawer,.tabpanel,.reveal,.s5-cap{transition-duration:1ms!important}
   .reveal{opacity:1;transform:none;filter:none}
-  .dlg-road.in .road li{animation:none}
 }
 
 /* Navegación tipo diapositivas */
@@ -388,7 +273,6 @@ dialog.in::backdrop{opacity:1}
 @media (max-width:900px){.sp-grid{grid-template-columns:1fr}}
 @media (max-width:520px){.sp-pains{grid-template-columns:1fr}.sp-pains li{min-height:0}}
 /* El primer paso */
-#sO{padding:clamp(96px,14vh,160px) 0;background:linear-gradient(180deg,var(--bg),#121a14 50%,var(--bg))}
 .so-wrap{display:grid;gap:clamp(24px,4vh,40px)}
 .so-wrap h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1.02;letter-spacing:-.035em;max-width:22ch}
 .so-wrap .lede{max-width:54ch}
@@ -402,6 +286,26 @@ dialog.in::backdrop{opacity:1}
 .so-path b{font-size:1.25rem;letter-spacing:-.02em}
 .so-path li.goal b{color:var(--amber)}
 .so-path p{color:var(--soft);font-size:14.5px;line-height:1.5;max-width:30ch}
+/* El primer paso dentro del hero: misma línea de hitos, en vertical para no invadir el domo */
+.s1-layer.so-wrap{gap:clamp(12px,2.2vh,22px)}
+.s1-layer.so-wrap h2{font-size:clamp(1.55rem,2.5vw,2.4rem);max-width:21ch}
+.s1-layer.so-wrap .lede{font-size:clamp(15px,1.15vw,17px)}
+.s1-layer .so-path{grid-template-columns:1fr;gap:clamp(8px,1.6vh,14px);margin-top:0}
+.s1-layer .so-path::before{left:8px;right:auto;top:8px;bottom:8px;width:2px;height:auto;background:linear-gradient(180deg,#6f6a5a,var(--teal) 30%,var(--amber))}
+.s1-layer .so-path li{padding:0 0 0 36px;gap:2px}
+.s1-layer .so-path li::before{top:2px}
+.s1-layer .so-path b{font-size:1.05rem}
+.s1-layer .so-path p{font-size:13.5px;line-height:1.4;max-width:48ch}
+@media (max-width:900px){
+  .s1-layer.so-wrap{gap:10px}
+  .s1-layer.so-wrap h2{font-size:clamp(1.3rem,5.4vw,1.8rem)}
+  .s1-layer.so-wrap .lede{font-size:14px;line-height:1.45}
+  .s1-layer .so-path{gap:8px}
+  .s1-layer .so-path li{padding-left:32px}
+  .s1-layer .so-path small{font-size:10.5px}
+  .s1-layer .so-path b{font-size:.98rem}
+  .s1-layer .so-path p{font-size:12.5px;line-height:1.35}
+}
 @media (max-width:900px){.so-path{grid-template-columns:1fr;gap:22px}.so-path::before{left:8px;right:auto;top:8px;bottom:8px;width:2px;height:auto;background:linear-gradient(180deg,#6f6a5a,var(--teal) 30%,var(--amber))}.so-path li{padding:0 0 0 40px}.so-path li::before{top:2px}}
 /* Un sistema, tres miradas */
 .si-head > div{display:grid;gap:12px}
@@ -410,7 +314,6 @@ dialog.in::backdrop{opacity:1}
 .si-roles b{color:var(--ink)}
 .si-roles li.coord{border-color:rgba(228,196,140,.45)}
 .si-roles li.coord b{color:var(--amber)}
-.s6-inner .lede{max-width:60ch}
 /* Ilustración del Sistema de Información */
 #sSI{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:16px;padding:calc(var(--nav-h) + 8px) 0 clamp(78px,10vh,92px);background:radial-gradient(80% 60% at 50% 100%,rgba(47,90,60,.35),transparent 70%),var(--bg)}
 .si-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
@@ -444,9 +347,7 @@ dialog.in::backdrop{opacity:1}
     <div class="wrap s1-grid">
       <div class="s1-copy">
         <div class="s1-layer" data-l="0">
-          <p class="eyebrow hook">Propuesta para el impulso del sector turismo y el desarrollo de un Destino Turístico Inteligente</p>
-          <h1>Un territorio que se ve, <span class="accent l2">se gobierna.</span></h1>
-          <p class="lede">Señor Alcalde: CORPTUR convierte a Manaure en Destino Turístico Inteligente, con datos vivos para decidir con certeza.</p>
+          <h1 class="s1-quote s1-hook">Gobernar el turismo del futuro exige ver el territorio en tiempo real. <em>Hoy, digitalizar la realidad es una obligación...</em></h1>
           <div class="s1-cta">
             <a class="btn btn-primary" href="#sP">Recorrer el sistema</a>
             <button class="btn btn-ghost" type="button" id="openVideo">
@@ -455,17 +356,17 @@ dialog.in::backdrop{opacity:1}
             </button>
           </div>
         </div>
-        <div class="s1-layer" data-l="1">
-          <p class="s1-quote">Hoy, toda organización o territorio que no proyecte su realidad física en un modelo digital vivo queda condenado al <em>estancamiento invisible.</em></p>
-          <p class="body">Gobernar el turismo del futuro exige ver el territorio en tiempo real. Con todo respeto, Señor Alcalde, esa es la conversación que proponemos.</p>
+        <div class="s1-layer so-wrap" data-l="1">
+          <h2 class="reveal">El primer paso hacia un <span class="accent">Destino Turístico Inteligente</span> no es comprar tecnología.</h2>
+          <p class="lede reveal">Es ordenar los datos que ya existen y ponerlos a trabajar en tiempo real. Desde ahí, cada paso se apoya en el anterior.</p>
+          <ol class="so-path">
+            <li class="reveal now"><small>Hoy</small><b>Territorio analógico</b><p>Información dispersa, invisible para quien decide y para quien visita.</p></li>
+            <li class="reveal"><small>Primer paso</small><b>Datos vivos</b><p>Un Sistema de Información que conecta operadores, CORPTUR y turistas.</p></li>
+            <li class="reveal"><small>Segundo paso</small><b>Puertas en el territorio</b><p>Tótems NFC en plaza, miradores, senderos y comercios.</p></li>
+            <li class="reveal goal"><small>Destino</small><b>Turístico Inteligente</b><p>Gobernanza, tecnología, sostenibilidad y competitividad, en la ruta de la Ley 2068 de 2020.</p></li>
+          </ol>
         </div>
-        <div class="s1-layer" data-l="2">
-          <h2>CORPTUR: la gran apuesta de su administración.</h2>
-          <p class="body">No es un trámite. Es la ruta para que Manaure sea Destino Turístico Inteligente, alineado con la Ley 2068 de 2020 y sus estándares.</p>
-          <ul class="pillars" aria-label="Ejes DTI">
-            <li>Gobernanza</li><li>Sostenibilidad</li><li>Tecnología</li><li>Competitividad empresarial</li>
-          </ul>
-        </div>
+        <div class="s1-layer" data-l="2" aria-hidden="true"></div>
       </div>
       <div class="s1-art">
         <canvas id="heroGl" role="img" aria-label="Gemelo territorial 3D de la Serranía del Perijá: cada oferente de la hoja aparece como un tótem NFC que se ilumina y se conecta a la Base Unificada"></canvas>
@@ -490,25 +391,6 @@ dialog.in::backdrop{opacity:1}
       <li class="reveal"><b>Legalidad a ciegas</b><p>Saber quién tiene RNT vigente y opera de manera formal exige llamar, preguntar y esperar.</p></li>
       <li class="reveal"><b>Decidir sin tablero</b><p>Se planea sin cifras de oferta, capacidad ni satisfacción del visitante.</p></li>
     </ul>
-  </div>
-</section>
-
-<!-- ============ ESCENA 2 · Territorio real (galería horizontal) ============ -->
-<section id="sT" aria-label="Manaure, el territorio">
-  <div class="gal" id="gal"></div>
-</section>
-
-<!-- ============ El primer paso hacia un DTI ============ -->
-<section id="sO" aria-label="El camino hacia un Destino Turístico Inteligente">
-  <div class="wrap so-wrap">
-    <h2 class="reveal">El primer paso hacia un <span class="accent">Destino Turístico Inteligente</span> no es comprar tecnología.</h2>
-    <p class="lede reveal">Es ordenar los datos que ya existen y ponerlos a trabajar en tiempo real. Desde ahí, cada paso se apoya en el anterior.</p>
-    <ol class="so-path">
-      <li class="reveal now"><small>Hoy</small><b>Territorio analógico</b><p>Información dispersa, invisible para quien decide y para quien visita.</p></li>
-      <li class="reveal"><small>Primer paso</small><b>Datos vivos</b><p>Un Sistema de Información que conecta operadores, CORPTUR y turistas.</p></li>
-      <li class="reveal"><small>Segundo paso</small><b>Puertas en el territorio</b><p>Tótems NFC en plaza, miradores, senderos y comercios.</p></li>
-      <li class="reveal goal"><small>Destino</small><b>Turístico Inteligente</b><p>Gobernanza, tecnología, sostenibilidad y competitividad, en la ruta de la Ley 2068 de 2020.</p></li>
-    </ol>
   </div>
 </section>
 
@@ -547,29 +429,7 @@ dialog.in::backdrop{opacity:1}
     </div>
     <p>Varias herramientas, una sola fuente de verdad. Toca cada pieza para ver sus datos en vivo.</p>
   </div>
-  <div class="si-frame"><iframe id="siFrame" src="sistema/index.html?v=4" title="Ilustración interactiva del Sistema de Información Turístico" loading="lazy" allow="fullscreen"></iframe></div>
-</section>
-
-<!-- ============ Cómo arrancamos: Reunión Unificada ============ -->
-<section id="s3" class="track" aria-label="Cómo arrancamos: de visitas uno a uno a datos en vivo">
-  <div class="sticky">
-    <div class="wrap s3-grid">
-      <div class="s3-side">
-        <h2>Arrancar cuesta <span class="accent">una jornada.</span></h2>
-        <ol class="steps" id="steps"></ol>
-        <div class="s3-detail" id="s3Detail" aria-live="polite"><p></p></div>
-      </div>
-      <div class="s3-stage">
-        <canvas id="meetCv" role="img" aria-label="Simulación: de visitas uno a uno a la Reunión Unificada con flujo de datos en tiempo real"></canvas>
-        <div class="readout" aria-live="polite">
-          <div><small>Oferentes verificados</small><b id="roCov" class="t">0</b></div>
-          <div><small>Tiempo de levantamiento</small><b id="roTime" class="a">0 sem.</b></div>
-          <div><small>Canal</small><b id="roCh">Visita en terreno</b></div>
-        </div>
-        <p class="s3-note" id="s3Note">Simulación con los oferentes registrados en la hoja</p>
-      </div>
-    </div>
-  </div>
+  <div class="si-frame"><iframe id="siFrame" src="sistema/index.html?v=5" title="Ilustración interactiva del Sistema de Información Turístico" loading="lazy" allow="fullscreen"></iframe></div>
 </section>
 
 <!-- ============ Tótems: las puertas visibles ============ -->
@@ -577,8 +437,8 @@ dialog.in::backdrop{opacity:1}
   <div class="sticky">
     <div class="wrap sn-grid">
       <div class="sn-side">
-        <p class="eyebrow">Propuesta a la Alcaldía</p>
-        <h2>Una red de tótems que <span class="accent">digitaliza el territorio.</span></h2>
+        <p class="eyebrow">Valor agregado</p>
+        <h2>Una red de tótems vivos que <span class="accent">digitaliza todo el destino.</span></h2>
         <div class="sn-copy" id="snCopy"></div>
         <div class="sn-dots" id="snDots" aria-hidden="true"></div>
         <div class="sn-live" aria-live="polite"><span class="nfc">NFC</span><b id="snLive">Oferta verificada en vivo</b><small id="snLiveSub">Lo que ve el turista al acercar su celular</small></div>
@@ -588,19 +448,20 @@ dialog.in::backdrop{opacity:1}
   </div>
 </section>
 
-<!-- ============ La propuesta: Oficina de I+D+i ============ -->
-<section id="s6" aria-label="Propuesta: Oficina de Investigación, Desarrollo e Innovación">
-  <div class="s6-bg" aria-hidden="true"><img src="media/totem-plaza.webp" alt="" loading="lazy" decoding="async"></div>
-  <div class="wrap s6-inner">
-    <h2 class="reveal">Todo esto necesita una casa: <span class="accent">una Oficina de Investigación, Desarrollo e Innovación.</span></h2>
-    <p class="lede reveal">Proponemos crearla en CORPTUR y liderarla. Diseñar, construir y sostener la estructura digital del turismo de Manaure, del primer formulario al último tótem.</p>
-    <ul class="impact">
-      <li class="reveal"><span>I</span><b>Investigación</b><p>Datos vivos del territorio para entender qué buscan los turistas y qué ofrecen los operadores.</p></li>
-      <li class="reveal"><span>D</span><b>Desarrollo</b><p>Sistema de Información, portal y red de tótems NFC, sobre herramientas que ya funcionan.</p></li>
-      <li class="reveal"><span>i</span><b>Innovación</b><p>Mejora continua con la voz del visitante: nuevas rutas, nuevos productos, mejores decisiones.</p></li>
-      <li class="reveal"><span>+</span><b>Resultado</b><p>Manaure en la ruta de Destino Turístico Inteligente de la Ley 2068, con evidencia y no con promesas.</p></li>
+<!-- ============ Propuesta económica ============ -->
+<section id="sPr" aria-label="Propuesta: alquiler del Sistema de Información Turístico">
+  <div class="wrap pr-inner">
+    <h2 class="reveal">Alquiler del <span class="accent">Sistema de Información Turístico</span></h2>
+    <p class="pr-price reveal"><b>$7.000.000</b><span>COP / mes</span></p>
+    <p class="lede reveal">Valor total. Incluye el Sistema de Información, los SaaS y las demás herramientas que lo componen.</p>
+    <ul class="pr-list" aria-label="Incluido en el valor">
+      <li class="reveal"><b>Formularios estandarizados</b><p>Caracterización, Legalidad y Satisfacción del turista.</p></li>
+      <li class="reveal"><b>Base de Datos Unificada</b><p>Con sus segmentos de Operadores y Turistas.</p></li>
+      <li class="reveal"><b>Control de Datos</b><p>Validación y calidad de cada registro.</p></li>
+      <li class="reveal"><b>Tablero de Caracterización</b><p>Indicadores de la oferta para el despacho.</p></li>
+      <li class="reveal"><b>INTRANET de Planeación</b><p>Documentos e insumos que nutren la base.</p></li>
+      <li class="reveal"><b>Página Web con oferta en vivo</b><p>Publicada desde la base, sin tocar código.</p></li>
     </ul>
-    <button class="btn btn-amber reveal" type="button" id="openRoad">Activar Hoja de Ruta CORPTUR</button>
   </div>
 </section>
 </main>
@@ -625,16 +486,6 @@ dialog.in::backdrop{opacity:1}
   </div>
 </dialog>
 
-<dialog class="dlg-road" id="dlgRoad" aria-labelledby="roadTitle">
-  <div class="panel">
-    <button class="chipb x" type="button" data-close aria-label="Cerrar hoja de ruta">✕</button>
-    <p class="mono" style="font-size:13px;color:var(--teal)">Cronograma táctico inmediato</p>
-    <h3 id="roadTitle">Hoja de Ruta CORPTUR</h3>
-    <p class="body">Cinco hitos para pasar de la decisión a un sistema operando en vivo, con el equipo actual.</p>
-    <ol class="road" id="road"></ol>
-  </div>
-</dialog>
-
 <dialog class="dlg-video dlg-off" id="dlgOff" aria-labelledby="offTitle">
   <div class="panel">
     <header><b id="offTitle">Presentar sin Internet</b><button class="chipb" type="button" data-close aria-label="Cerrar">Cerrar</button></header>
@@ -650,7 +501,6 @@ dialog.in::backdrop{opacity:1}
   </div>
 </dialog>
 
-<audio id="birdAudio" src="media/canto-quetzal.mp3" preload="auto"></audio>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
@@ -663,7 +513,7 @@ dialog.in::backdrop{opacity:1}
 const CONFIG = Object.freeze({
   // Hoja "SI OfertaTuristica" (la misma del portal v12). Debe ser pública: "Cualquier persona con el enlace".
   SHEET_ID: '1JwhIIdMvPJdJQhKNM4PeBbRZy-E6y4UVIoXRlwaUdeE',
-  TABS: Object.freeze({ oferentes: 'Oferentes', productos: 'ProductosOfrecidos', aves: 'Aves' }),
+  TABS: Object.freeze({ oferentes: 'Oferentes', productos: 'ProductosOfrecidos' }),
   REFRESH_MS: 120000,
   TIMEOUT_MS: 8000,
   VIDEO_URL: 'https://www.youtube.com/embed/BcBHFu7w5m4?autoplay=1&rel=0',
@@ -714,32 +564,6 @@ const FB_PRODS = deepFreeze([
   ['Voladero Parapente Manaure Aventura', 'Aventura', 'Vuelo en Parapente y Trekking La Sobola'],
   ['Mirador Otero', 'Mirador / Gastronomía', 'Acceso Mirador y Café / Refrigerios'],
 ].map(([op, cat, name]) => ({ op, cat, name, fee: 'Por consultar' })));
-const FB_BIRDS = deepFreeze([
-  ['Chamicero del Perijá (Canastero)', 'Endémica', ''],
-  ['Gorrión-montés del Perijá', 'Joya del bosque', ''],
-  ['Metalura del Perijá', 'Colibrí de altura', 'media/ave-metalura.webp'],
-  ['Quetzal cabecidorado', 'Verde esmeralda', 'media/ave-quetzal.webp'],
-  ['Silfo colilargo', 'Cola de cometa', ''],
-  ['Tangara de capucha azul', 'Colores vivos', 'media/ave-tangara.webp'],
-  ['Tangara roja', 'Plumaje escarlata', ''],
-].map(([name, tag, img]) => ({ name, tag, img })));
-
-/* Atractivos con foto real (v12: src/data/hero.js + carpeta Fotos) */
-/* Galería del territorio. ig: usuario de Instagram del oferente que publica ese contenido */
-const GALLERY = Object.freeze([
-  { k: 'img', src: 'media/sobre-nubes.webp', t: 'Sobre las nubes', z: 'Cumbre del Perijá', ig: 'periplom' },
-  { k: 'video', src: 'media/periplo.mp4', t: 'Expedición Sabana Rubia', z: 'Periplo, video del operador', ig: 'periplom', cls: 'v' },
-  { k: 'img', src: 'media/plaza-manaure.webp', t: 'Plaza de Manaure', z: 'Casco urbano', cls: 'sq' },
-  { k: 'img', src: 'media/pozo-azul.webp', t: 'Pozo Azul', z: 'Publicación: qué hacer en Manaure', ig: 'corpturmanaure' },
-  { k: 'img', src: 'media/farallones.webp', t: 'Farallones del Perijá', z: 'Cañón y bosque de niebla', ig: 'periplom' },
-  { k: 'video', src: 'media/los-nogales.mp4', t: 'Los Nogales', z: 'Ladera, video del territorio', cls: 'v' },
-  { k: 'img', src: 'media/noche-2.webp', t: 'Noche estrellada', z: 'Astroturismo en el páramo', ig: 'periplom' },
-  { k: 'img', src: 'media/la-danta.webp', t: 'Finca Hostal La Danta', z: 'Río, sendero y descanso', ig: 'ladantameencanta' },
-  { k: 'video', src: 'media/casa-la-virgen.mp4', t: 'Casa La Virgen', z: 'Alojamiento de montaña', ig: 'casalavirgen', cls: 'v' },
-  { k: 'img', src: 'media/mirador-nfc.webp', t: 'Mirador con punto NFC', z: 'Información al acercar el celular', cls: 'wd' },
-  { k: 'img', src: 'media/quehacer-2.webp', t: 'Miradores de Manaure', z: 'Publicación: qué hacer en Manaure', ig: 'corpturmanaure' },
-]);
-
 /* Herramientas del sistema (enlaces reales de SITurismo) */
 const ATR = Object.freeze([
   { name: 'Páramo de Sabana Rubia', zone: 'Alta montaña', img: 'media/sabana-rubia.webp' },
@@ -750,32 +574,18 @@ const TOOLS_MAP = Object.freeze([
   { n: 'Form. Caracterización', k: 'Google Forms', url: 'https://forms.gle/oSLaKVsdnCZ7xpH69' },
   { n: 'Form. Legalidad', k: 'Google Forms', url: 'https://forms.gle/SnKiUS7ob4rZdqLS7' },
   { n: 'Form. Satisfacción Turista', k: 'Google Forms', url: 'https://forms.gle/dQUMojoHM1TEfL8e8' },
-  { n: 'Base de Datos Unificada', k: 'Google Sheets', url: `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit` },
+  { n: 'Base de Datos Unificada', k: 'Google Sheets', url: 'https://docs.google.com/spreadsheets/d/1RLfuDwQYBxW5JFl0UgHd1CZcd_oTx1_3nHMk7URLId0/edit?gid=0#gid=0' },
+  { n: 'Base de Datos Operadores', k: 'Google Sheets', url: 'https://docs.google.com/spreadsheets/d/1JwhIIdMvPJdJQhKNM4PeBbRZy-E6y4UVIoXRlwaUdeE/edit?gid=2126561797#gid=2126561797' },
   { n: 'Control de Datos', k: 'AppSheet', url: 'https://www.appsheet.com/start/7518ae43-c3bc-4fc2-a55f-976b0eb805ee' },
-  { n: 'Tablero Ejecutivo', k: 'Looker Studio', url: '' },
+  { n: 'Tablero de Caracterización', k: 'Looker Studio', url: '' },
   { n: 'Intranet de Planeación', k: 'Google Sites', url: 'https://sites.google.com/view/manaurebalcndecesar/inicio' },
   { n: 'Portal Web Dinámico', k: 'JavaScript + Sheets', url: 'https://www.corptur.com/' },
+  { n: 'Oferta Turística Regional', k: 'JavaScript + Sheets', url: 'https://corpoturmanaurebalcondelcesar.github.io/OfertaTuristicaManaure/' },
 ]);
 const ACTORS = Object.freeze([
   { id: 'corptur', label: 'CORPTUR', items: ['Gobernanza real sobre cada dato publicado.', 'Control de estado, legalidad y autorización de datos.', 'Tablero de decisiones en vivo, también para Planeación.'] },
   { id: 'oper', label: 'Operador', items: ['Visibilidad formalizada ante el turista.', 'Vitrina digital gratuita, enlazada a su Instagram.', 'Actualización ágil desde un formulario.'] },
   { id: 'tur', label: 'Turista', items: ['Catálogo verificado por la entidad.', 'Rutas seguras con operadores activos.', 'Canal directo para calificar su experiencia.'] },
-]);
-const MEET_STEPS = Object.freeze([
-  { t: 'Hoy, uno a uno', d: 'Dos personas visitan oferente por oferente. El levantamiento toma semanas y se desactualiza antes de terminar.' },
-  { t: 'Reunir a todos', d: 'Una Gran Reunión Unificada convoca a todos los operadores turísticos: un solo lugar, una sola jornada.' },
-  { t: 'Mismas preguntas para todos', d: 'Cada operador diligencia desde su celular los formularios estandarizados de Caracterización y Legalidad.' },
-  { t: 'Datos limpios', d: 'En Control de Datos (AppSheet) el equipo depura duplicados, verifica RNT y autorización de datos, y aprueba con un clic.' },
-  { t: 'El turista lo ve', d: 'Cada dato aprobado aparece en corptur.com para el visitante y en el Tablero Ejecutivo para el despacho.' },
-  { t: 'Y vuelve a empezar', d: 'El turista califica su experiencia, esas respuestas regresan a la base y orientan la siguiente mejora. Ciclo de mejora continua.' },
-]);
-const MEET_BOUNDS = Object.freeze([0, .2, .34, .5, .64, .8, 1]);
-const ROADMAP = Object.freeze([
-  { w: 'Hito 1 · Semana 1', t: 'Nace la Oficina de Investigación, Desarrollo e Innovación', d: 'Equipo líder designado en CORPTUR, con Planeación como coordinador del sistema.' },
-  { w: 'Hito 2 · Semana 2-3', t: 'Gran Reunión Unificada de Operadores', d: 'Convocatoria oficial y captura en vivo con los formularios de Caracterización y Legalidad.' },
-  { w: 'Hito 3 · Semana 4-5', t: 'Datos limpios en Control de Datos', d: 'Validación de estado, autorización de datos (Ley 1581) y depuración de duplicados.' },
-  { w: 'Hito 4 · Semana 6', t: 'El sistema se ve', d: 'Catálogo verificado en el portal para el turista y Tablero Ejecutivo para el despacho.' },
-  { w: 'Hito 5 · Semana 7 en adelante', t: 'Red de tótems NFC con la Alcaldía', d: 'Plaza, miradores, senderos y comercios conectados, y ciclo de mejora continua con la voz del visitante.' },
 ]);
 
 /* =====================================================================
@@ -798,7 +608,6 @@ function safeUrl(u) {
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; }
 }
-const igHandle = (u) => (String(u || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1] || '';
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const isActive = (o) => norm(o.legal) === 'activo';
 const activePct = (ops) => ops.length ? Math.round(100 * ops.filter(isActive).length / ops.length) : 0;
@@ -829,7 +638,7 @@ function toObjects(rows) {
    4. STORE + SINCRONIZACIÓN EN VIVO (GViz CSV con respaldo local)
    ===================================================================== */
 const store = (() => {
-  let state = Object.freeze({ ops: FB_OPS, prods: FB_PRODS, birds: FB_BIRDS, status: 'loading', label: 'Sincronizando' });
+  let state = Object.freeze({ ops: FB_OPS, prods: FB_PRODS, status: 'loading', label: 'Sincronizando' });
   const subs = new Set();
   return Object.freeze({
     get: () => state,
@@ -866,7 +675,6 @@ const mapOps = (a) => a.map((r) => ({
   pend: Object.entries(r).filter(([k, v]) => !SKIP_COLS.test(k) && PENDING_RX.test(String(v).trim())).length,
 })).filter((o) => o.name);
 const mapProds = (a) => a.filter((r) => !/inactiv/i.test(field(r, /^estado_oferta$/))).map((r) => ({ op: field(r, /^nombre_operador$/), cat: field(r, /^categoria_servicio$/), name: field(r, /^nombre_producto_servicio$/), fee: field(r, /^tarifa_cop$/) })).filter((p) => p.name);
-const mapBirds = (a) => a.map((r) => ({ name: field(r, /^nombre_comun$/), tag: field(r, /^etiqueta$/), img: field(r, /^imagen_url/) })).filter((b) => b.name);
 
 let syncing = false;
 async function sync() {
@@ -876,7 +684,6 @@ async function sync() {
   const jobs = [
     ['ops', mapOps, fetchTab(T.oferentes, (h) => h.includes('id_operador'))],
     ['prods', mapProds, fetchTab(T.productos, (h) => h.includes('nombre_producto_servicio'))],
-    ['birds', mapBirds, fetchTab(T.aves, (h) => h.includes('nombre_comun'))],
   ];
   const res = await Promise.allSettled(jobs.map((j) => j[2]));
   const patch = {}; let ok = 0;
@@ -900,7 +707,8 @@ function createStage(canvas, draw) {
   const self = { w: 0, h: 0, ctx, onResize: null, invalidate };
   let raf = 0, visible = true;
   function resize() {
-    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    // Tamaño de layout (sin transformaciones CSS): así la animación de escala no deforma el render
+    const r = { width: canvas.clientWidth, height: canvas.clientHeight }; if (!r.width || !r.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.DPR_MAX);
     canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1083,7 +891,8 @@ async function createTerrain3D(canvas) {
   function frame(ts) { raf = 0; render(ts); if (!RM && visible && !document.hidden) raf = requestAnimationFrame(frame); }
   function invalidate() { if (!raf && w) raf = requestAnimationFrame(frame); }
   function resize() {
-    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    // Tamaño de layout (sin transformaciones CSS): así la animación de escala no deforma el render
+    const r = { width: canvas.clientWidth, height: canvas.clientHeight }; if (!r.width || !r.height) return;
     w = r.width; h = r.height; renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w / h < .9 ? 52 : 36; camera.updateProjectionMatrix(); invalidate();
   }
@@ -1155,71 +964,14 @@ function createHero() {
 }
 
 /* =====================================================================
-   7. ESCENA 2 · Galería del territorio (fotos, videos y publicaciones)
-   ===================================================================== */
-function createGallery() {
-  const gal = $('#gal');
-  const igLink = (h) => (h ? `<a href="${esc(IG(h))}" target="_blank" rel="noopener noreferrer" aria-label="Instagram @${esc(h)}">@${esc(h)} ↗</a>` : '');
-  const media = (g) => g.k === 'video'
-    ? `<video src="${esc(g.src)}" muted loop playsinline preload="metadata" aria-label="${esc(g.t)}"></video>`
-    : `<img src="${esc(g.src)}" alt="${esc(g.t)}" loading="lazy" decoding="async">`;
-  gal.innerHTML = `
-    <div class="gp gp-intro">
-      <h2>Esto ya existe. <span class="accent">Solo falta encontrarlo.</span></h2>
-      <p class="body">Fotos, videos y perfiles reales de Manaure y de sus operadores. Cada uno se promociona por su lado, y el visitante no sabe cuál está formalizado.</p>
-    </div>
-    ${GALLERY.map((g) => `<figure class="gp ${g.cls || ''}"><div class="gp-media">${media(g)}</div><figcaption><span><b>${esc(g.t)}</b><small>${esc(g.z)}</small></span>${igLink(g.ig)}</figcaption></figure>`).join('')}
-    <figure class="gp gp-birds">
-      <div class="birds" id="birdGrid"></div>
-      <figcaption><span><b>Aves del Perijá</b><small id="birdCount">Especies en la hoja</small></span><button class="chipb play" type="button" id="birdPlay" aria-pressed="false">▶ Canto del quetzal</button></figcaption>
-    </figure>
-    <div class="gp gp-ig">
-      <h3>Muchas vitrinas, ninguna oficial.</h3>
-      <p class="body">Estos perfiles ya llegan desde la hoja de oferentes. Con el sistema, el portal los enlaza solo cuando CORPTUR aprueba el registro.</p>
-      <div class="handles" id="handles"></div>
-    </div>`;
-  // Videos: reproducir solo mientras están en pantalla
-  const vio = new IntersectionObserver((en) => en.forEach((e) => {
-    const v = e.target; if (RM) return;
-    if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
-  }), { threshold: .25 });
-  $$('video', gal).forEach((v) => vio.observe(v));
-  // Canto del quetzal
-  const audio = $('#birdAudio'), btn = $('#birdPlay');
-  // El botón refleja el estado real del audio, no la intención del clic
-  const label = (on) => { btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '❚❚ Pausar canto' : '▶ Canto del quetzal'; };
-  btn.addEventListener('click', () => {
-    if (!audio.paused) { audio.pause(); return; }
-    if (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) audio.load();
-    audio.play().catch(() => { label(false); btn.textContent = '↻ Reintentar canto'; });
-  });
-  audio.addEventListener('playing', () => label(true));
-  audio.addEventListener('pause', () => label(false));
-  audio.addEventListener('ended', () => { audio.currentTime = 0; label(false); });
-  return Object.freeze({
-    render(s) {
-      const pics = [...s.birds.filter((b) => /^media\//.test(b.img) || /^https:/.test(b.img))];
-      const local = FB_BIRDS.filter((b) => b.img);
-      const show = (pics.length >= 3 ? pics : local).slice(0, 3);
-      $('#birdGrid').innerHTML = show.map((b) => `<figure><img src="${esc(/^media\//.test(b.img) ? b.img : safeUrl(b.img))}" alt="${esc(b.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').style.background='#1a221b';this.remove()"><figcaption>${esc(b.name)}</figcaption></figure>`).join('');
-      $('#birdCount').textContent = `${s.birds.length} especies en la hoja Aves`;
-      $('#handles').innerHTML = s.ops.filter((o) => igHandle(o.ig)).map((o) => {
-        const h = igHandle(o.ig);
-        return `<a class="chipb" href="${esc(IG(h))}" target="_blank" rel="noopener noreferrer" title="${esc(o.name)}">@${esc(h)}</a>`;
-      }).join('');
-    },
-  });
-}
-
-/* =====================================================================
    7B. ESCENA 2B · Red de tótems NFC (referencias visuales CORPTUR)
    ===================================================================== */
 const TOTEMS = Object.freeze([
-  { img: 'media/totem-plaza.webp', where: 'Plaza principal', tag: 'Ya instalado', t: 'El primer tótem ya recibe turistas.', d: 'El Chamicero del Perijá ya da la bienvenida en la plaza. Es la prueba de que funciona: ahora, llevarlo a todo el territorio.', px: 60, py: 81 },
-  { img: 'media/totem-mirador.webp', where: 'Miradores y atractivos', tag: 'Atractivos clave', t: 'Cada mirador, una ventana de datos.', d: 'Al acercar el celular, el turista ve operadores activos, rutas y tarifas verificadas por CORPTUR, en tiempo real.', px: 50, py: 66 },
+  { img: 'media/totem-mirador.webp', where: 'Miradores y atractivos', tag: 'Atractivos clave', t: 'Cada mirador, una ventana de datos.', d: 'En la plaza, los miradores y los atractivos, el turista acerca el celular y ve operadores activos, rutas y tarifas verificadas por CORPTUR, en tiempo real.', px: 50, py: 66 },
   { img: 'media/totem-ruta.webp', where: 'Rutas ecológicas', tag: 'Senderos del Perijá', t: 'Senderos que hablan.', d: 'En las rutas ecológicas, el código QR conecta con aves, seguridad y guías certificados, aun con poca señal.', px: 68, py: 75 },
-  { img: 'media/totem-cafe.webp', where: 'Comercios y oferentes', tag: 'Llavero NFC', t: 'Cada oferente, un punto de contacto.', d: 'Cafés, hostales y operadores portan el llavero del Chamicero: lleva al turista directo a la oferta formal del negocio.', px: 79, py: 89 },
+  { img: 'media/totem-cafe.webp', where: 'Comercios y oferentes', tag: 'Llavero NFC · Muestra real', t: 'Cada oferente, un punto de contacto.', d: 'Los llaveros del Chamicero ya están fabricados: hoy los tiene en sus manos. Cafés, hostales y operadores los portan y llevan al turista directo a la oferta formal del negocio.', px: 79, py: 89 },
 ]);
+const TOTEM_GAP = .69 / (TOTEMS.length - 1); // reparte las revelaciones en el mismo tramo del scroll
 function createTotems() {
   const copy = $('#snCopy'), stageEl = $('#snStage'), dots = $('#snDots');
   copy.innerHTML = TOTEMS.map((s) => `<div class="sn-step"><p class="tag">${esc(s.tag)}</p><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div>`).join('');
@@ -1241,140 +993,6 @@ function createTotems() {
       $('#snLive').textContent = `${act} oferentes activos · ${st.prods.length} productos`;
       $('#snLiveSub').textContent = st.status === 'offline' ? 'Respaldo local de la hoja' : `Sincronizado con la hoja · ${st.label.replace(/^En vivo( parcial)? /, '')}`;
     },
-  });
-}
-
-/* =====================================================================
-   9. ESCENA 4 · Reunión Unificada (simulación en canvas)
-   ===================================================================== */
-function createMeeting(canvas) {
-  let ops = [];
-  function build(list) {
-    const rnd = mulberry32(36), N = list.length;
-    ops = list.map((o, i) => ({ sx: .06 + rnd() * .88, sy: .22 + rnd() * .7, ph: rnd() * 6.28, rev: !isActive(o) || !/^s[ií]/i.test(o.auth), off: !isActive(o), ang: (i / N) * Math.PI * 2 }));
-  }
-  const NODES = {
-    F: { x: .47, y: .56, code: 'GF', lb: 'Formularios', c: '#f5a35f', at: .34 },
-    B: { x: .66, y: .56, code: 'BD', lb: 'Base Unificada', c: '#ef7f2c', at: .5 },
-    C: { x: .66, y: .26, code: 'CD', lb: 'Control de Datos', c: '#e4c48c', at: .64 },
-    T: { x: .88, y: .36, code: 'LS', lb: 'Tablero Ejecutivo', c: '#e4c48c', at: .8 },
-    W: { x: .88, y: .78, code: 'WEB', lb: 'Portal Web', c: '#f5a35f', at: .8 },
-  };
-  const LINKS = [['F', 'B'], ['B', 'C'], ['C', 'B'], ['B', 'T'], ['B', 'W']];
-  let p = 0;
-  const stage = createStage(canvas, (c, w, h, ts) => {
-    c.clearRect(0, 0, w, h);
-    const N = ops.length; if (!N) return;
-    const R = Math.min(w, h), M = { x: w * .22, y: h * .58 }, ring = R * .17;
-    const conv = smooth(range(p, .2, .34));
-    const visited = Math.floor(range(p, 0, .2) * 3.99);
-    const approve = range(p, .66, .8);
-    const P = (n) => ({ x: n.x * w, y: n.y * h });
-    const pos = ops.map((o, i) => {
-      const rr = ring * (.6 + (i % 3) * .2);
-      const jit = (1 - conv) * 2;
-      return { x: lerp(o.sx * w, M.x + Math.cos(o.ang) * rr, conv) + Math.sin(ts * .001 + o.ph) * jit, y: lerp(o.sy * h, M.y + Math.sin(o.ang) * rr, conv) + Math.cos(ts * .0012 + o.ph) * jit };
-    });
-    if (conv > .02) {
-      c.globalAlpha = conv; c.strokeStyle = 'rgba(228,196,140,.45)'; c.setLineDash([3, 5]); c.lineWidth = 1;
-      c.beginPath(); c.arc(M.x, M.y, ring * 1.25, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-      c.fillStyle = '#e4c48c'; c.font = `600 12px ${MONO}`; c.textAlign = 'center';
-      c.fillText('Reunión Unificada', M.x, M.y + ring * 1.25 + 18);
-    }
-    const wa = 1 - range(p, .2, .26);
-    if (wa > 0) {
-      [0, 1].forEach((k) => {
-        const tt = RM ? .5 : ((ts * .00012) + k * .5) % 1;
-        const seg = Math.floor(tt * 6), f = smooth((tt * 6) % 1);
-        const a = pos[(seg * 2 + k * 5) % N], b = pos[((seg + 1) * 2 + k * 5) % N];
-        const x = lerp(a.x, b.x, f), y = lerp(a.y, b.y, f);
-        c.globalAlpha = wa * .5; c.strokeStyle = '#e4c48c'; c.setLineDash([2, 4]);
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
-        c.globalAlpha = wa; c.fillStyle = 'rgba(228,196,140,.22)'; dot(c, x, y, 10);
-        c.fillStyle = '#e4c48c'; dot(c, x, y, 4.5);
-      });
-    }
-    const alphaOf = (n) => smooth(range(p, n.at, n.at + .06));
-    const fA = alphaOf(NODES.F);
-    if (fA > 0) {
-      const F = P(NODES.F);
-      pos.forEach((q, i) => {
-        const t = RM ? (i % 4) / 4 : (ts * .00035 + i * .137) % 1;
-        c.globalAlpha = fA * .85; c.fillStyle = '#f5a35f';
-        dot(c, lerp(q.x, F.x, t), lerp(q.y, F.y, t) - Math.sin(t * Math.PI) * 14, 1.8);
-      });
-    }
-    LINKS.forEach(([a, b], li) => {
-      const na = NODES[a], nb = NODES[b], al = Math.min(alphaOf(na), alphaOf(nb)); if (al <= 0) return;
-      const A = P(na), B = P(nb), bend = a === 'C' ? 18 : b === 'C' ? -18 : 0;
-      const cx = (A.x + B.x) / 2 + bend, cy = (A.y + B.y) / 2;
-      c.globalAlpha = al; c.strokeStyle = 'rgba(220,190,150,.28)'; c.lineWidth = 1.3;
-      c.beginPath(); c.moveTo(A.x, A.y); c.quadraticCurveTo(cx, cy, B.x, B.y); c.stroke();
-      for (let k = 0; k < 3; k++) {
-        const t = RM ? (k + 1) / 4 : (ts * .0003 + k / 3 + li * .21) % 1, u = 1 - t;
-        c.fillStyle = (a === 'C' || b === 'T') ? '#e4c48c' : '#ef7f2c';
-        dot(c, u * u * A.x + 2 * u * t * cx + t * t * B.x, u * u * A.y + 2 * u * t * cy + t * t * B.y, 2.4);
-      }
-    });
-    pos.forEach((q, i) => {
-      const o = ops[i];
-      const seen = i < visited && p < .2 ? 1 : 0;
-      let col = mixColor(C_GREY, C_TEAL, Math.max(seen * .6, range(p, .26, .36)));
-      if (approve > 0) col = o.off ? '#ff8a7a' : o.rev ? mixColor(C_TEAL, C_AMBER, approve * .55) : '#ef7f2c';
-      c.globalAlpha = 1; c.fillStyle = col; dot(c, q.x, q.y, 3.4);
-    });
-    Object.values(NODES).forEach((n) => {
-      const al = alphaOf(n); if (al <= 0) return;
-      const { x, y } = P(n), r = R < 420 ? 16 : 22;
-      c.globalAlpha = al; c.fillStyle = '#1c241c'; c.strokeStyle = n.c; c.lineWidth = 2;
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = n.c; c.font = `600 ${R < 420 ? 9 : 11}px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(n.code, x, y + 1);
-      c.fillStyle = '#f4ecdc'; c.font = `600 ${R < 420 ? 10 : 12.5}px ${SANS}`; c.textBaseline = 'alphabetic';
-      c.fillText(n.lb, x, y + r + 16);
-    });
-    c.globalAlpha = 1;
-  });
-  return Object.freeze({ setProgress(v) { p = v; stage.invalidate(); }, setOperators(list) { build(list); stage.invalidate(); } });
-}
-
-function createMeetingUI(meeting, scroller) {
-  const list = $('#steps'), detail = $('#s3Detail');
-  list.innerHTML = MEET_STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span><span>${esc(s.t)}</span></button></li>`).join('');
-  let cur = -1, swapT = 0, N = store.get().ops.length, lastP = 0;
-  const roCov = $('#roCov'), roTime = $('#roTime'), roCh = $('#roCh');
-  function readouts(p) {
-    if (p < .2) {
-      roCov.textContent = `${Math.floor(range(p, 0, .2) * 3.99)} de ${N}`;
-      roTime.textContent = `${Math.round(lerp(0, 12, range(p, 0, .2)))} sem.`;
-      roCh.textContent = 'Visita en terreno';
-    } else {
-      roCov.textContent = p >= .66 ? `${Math.round(lerp(3, N, range(p, .66, .8)))} de ${N}` : `3 de ${N}`;
-      roTime.textContent = p >= .34 ? '1 jornada' : 'Convocando';
-      roCh.textContent = p >= .34 ? 'Formularios en vivo' : 'Reunión Unificada';
-    }
-  }
-  function setStep(i) {
-    if (i === cur) return; cur = i;
-    $$('button', list).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    const li = list.children[i]; // en móvil la lista es horizontal: centrar sin mover el scroll vertical
-    if (li && list.scrollWidth > list.clientWidth) list.scrollTo({ left: li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2, behavior: RM ? 'auto' : 'smooth' });
-    detail.classList.add('swap'); clearTimeout(swapT);
-    swapT = setTimeout(() => { detail.querySelector('p').textContent = MEET_STEPS[i].d; detail.classList.remove('swap'); }, RM ? 0 : 140);
-  }
-  function update(p) {
-    lastP = p; meeting.setProgress(p); readouts(p);
-    const i = MEET_BOUNDS.findIndex((b, k) => p >= b && p < (MEET_BOUNDS[k + 1] ?? 1.01));
-    setStep(clamp(i, 0, MEET_STEPS.length - 1));
-  }
-  list.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-i]'); if (!b) return;
-    const i = +b.dataset.i, mid = i === MEET_STEPS.length - 1 ? .97 : (MEET_BOUNDS[i] + MEET_BOUNDS[i + 1]) / 2;
-    const go = scroller(); if (go) go(mid); else update(mid);
-  });
-  return Object.freeze({
-    update,
-    setOperators(ops) { N = ops.length; meeting.setOperators(ops); $('#s3Note').textContent = `Simulación con los ${N} oferentes de la hoja`; readouts(lastP); },
   });
 }
 
@@ -1402,8 +1020,8 @@ const NODES = Object.freeze([
   { id: 'bdt', code: 'BT', l: 2, h: 3, fx: .56, fy: .86, lb: 'Base de Datos\nTuristas', c: COL.store, u: ['CORPTUR'], m: [], d: 'Respuestas de satisfacción capturadas desde la web; se integran a la Unificada.' },
   { id: 'tab', code: 'LS', l: 2, h: 3, fx: .5, fy: .1, lb: 'Tablero de\nCaracterización', c: COL.gov, u: ['CORPTUR'], m: ['tablero'], d: 'Looker Studio: indicadores de caracterización y estado de la oferta para el despacho.' },
   { id: 'intra', code: 'IN', l: 3, h: 3, fx: .27, fy: .9, lb: 'INTRANET', c: COL.tool, u: ['PLANEACIÓN'], m: ['intranet'], d: 'Sitio interno (Google Sites y Drive) con documentos de Planeación que nutren la Unificada.' },
-  { id: 'bdo', code: 'BO', l: 3, h: 3, fx: .76, fy: .18, lb: 'Base de Datos\nOperadores', c: COL.store, u: ['CORPTUR'], m: [], d: 'Segmento publicable de la Unificada: catálogo depurado de operadores y oferta turística.' },
-  { id: 'js', code: 'JS', l: 3, h: 3, fx: .76, fy: .4, lb: 'JavaScript\n(GViz/CSV)', c: COL.gov, u: ['TURISTAS'], m: ['portal'], d: 'Consume la Base de Operadores en vivo (gviz, CSV, JSON) y renderiza la oferta regional en la web sin tocar código.' },
+  { id: 'bdo', code: 'BO', l: 3, h: 3, fx: .76, fy: .18, lb: 'Base de Datos\nOperadores', c: COL.store, u: ['CORPTUR'], m: ['operadores'], d: 'Segmento publicable de la Unificada: catálogo depurado de operadores y oferta turística.' },
+  { id: 'js', code: 'JS', l: 3, h: 3, fx: .76, fy: .4, lb: 'JavaScript\n(GViz/CSV)', c: COL.gov, u: ['TURISTAS'], m: ['oferta turistica'], d: 'Consume la Base de Operadores en vivo (gviz, CSV, JSON) y renderiza la oferta regional en la web sin tocar código.' },
   { id: 'web', code: 'WEB', l: 1, h: 3, fx: .74, fy: .64, lb: 'Página Web\n(Google Sites)', c: COL.tool, u: ['TURISTAS'], m: ['portal', 'satisfaccion'], d: ['Sitio público y ventana del destino hacia el visitante.', 'Sitio público; el formulario de turistas alimenta la Base de Datos Turistas.', 'Muestra la oferta dinámica servida por JavaScript.'] },
 ]);
 const NB = Object.freeze(Object.fromEntries(NODES.map((n) => [n.id, n])));
@@ -1570,9 +1188,9 @@ function createDialog(dlg, { onOpen, onClose } = {}) {
 /* =====================================================================
    13. COREOGRAFÍA DE SCROLL (Lenis + GSAP ScrollTrigger)
    ===================================================================== */
-function setupMotion({ hero, meetUI, totems }) {
+function setupMotion({ hero, totems }) {
   const canMove = !RM && window.gsap && window.ScrollTrigger;
-  if (!canMove) { hero.setProgress(1); meetUI.update(1); return false; }
+  if (!canMove) { hero.setProgress(1); return false; }
   document.documentElement.classList.add('motion');
   gsap.registerPlugin(ScrollTrigger);
 
@@ -1587,9 +1205,25 @@ function setupMotion({ hero, meetUI, totems }) {
 
   /* Escena 1: capas de texto + gemelo 3D */
   const L = $$('.s1-layer');
+  const firstStep = $$('.reveal', L[1]);
   gsap.set(L.slice(1), { autoAlpha: 0, y: 28, filter: 'blur(6px)' });
   const proxy = { p: 0 };
-  gsap.timeline({ scrollTrigger: { trigger: '#s1', start: 'top top', end: 'bottom bottom', scrub: 1 } })
+  // Diapositiva 3: el domo pasa a pantalla completa (FLIP: cambia el layout y se anima solo con transform)
+  const s1 = $('#s1'), art = $('.s1-art');
+  let full = false;
+  function domeFull(on) {
+    if (on === full) return; full = on;
+    const a = art.getBoundingClientRect();
+    s1.classList.toggle('dome-full', on);
+    const b = art.getBoundingClientRect();
+    if (RM || !b.width || !b.height) return;
+    // Escala uniforme (centros alineados) para que el domo nunca se vea estirado durante la transición
+    const k = Math.min(a.width / b.width, a.height / b.height);
+    gsap.fromTo(art, { x: (a.left + a.width / 2) - (b.left + b.width / 2), y: (a.top + a.height / 2) - (b.top + b.height / 2), scale: k, transformOrigin: '50% 50%' },
+      { x: 0, y: 0, scale: 1, duration: .7, ease: 'expo.out', overwrite: true });
+  }
+  gsap.timeline({ scrollTrigger: { trigger: '#s1', start: 'top top', end: 'bottom bottom', scrub: 1,
+    onUpdate: (st) => { const on = st.progress > .2 && st.progress < .56; firstStep.forEach((el) => el.classList.toggle('in', on)); domeFull(st.progress > .6); } } })
     .to(proxy, { p: 1, duration: .8, ease: 'none', onUpdate: () => hero.setProgress(proxy.p) }, .08)
     .to('.s1-bg img', { scale: 1.18, yPercent: 6, duration: 1, ease: 'none' }, 0)
     .to('.s1-bg', { autoAlpha: .35, duration: .4, ease: 'none' }, .4)
@@ -1599,35 +1233,20 @@ function setupMotion({ hero, meetUI, totems }) {
     .to(L[2], { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: .1, ease: 'power3.out' }, .58)
     .to({}, { duration: .12 }, .88);
 
-  /* Escena 2: galería horizontal pineada (vertical a horizontal) */
-  const gal = $('#gal');
-  const dist = () => Math.max(0, gal.scrollWidth - window.innerWidth);
-  const pan = gsap.to(gal, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#sT', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
-  $$('.gp-media', gal).forEach((m) => {
-    gsap.fromTo(m, { clipPath: 'inset(8% 0% 8% 38% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none', scrollTrigger: { trigger: m, containerAnimation: pan, start: 'left 98%', end: 'left 52%', scrub: true } });
-    const inner = m.firstElementChild;
-    gsap.fromTo(inner, { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: m, containerAnimation: pan, start: 'left right', end: 'right left', scrub: true } });
-  });
-
   /* Escena 2B: red de tótems (fotos que se revelan con clip-path, texto con blur) */
   const SP = $$('.sn-photo'), SS = $$('.sn-step');
   gsap.set(SP.slice(1), { clipPath: 'inset(100% 0% 0% 0% round 16px)' });
   gsap.set(SS.slice(1), { autoAlpha: 0, y: 22, filter: 'blur(4px)' });
   const tn = gsap.timeline({ scrollTrigger: { trigger: '#sN', start: 'top top', end: 'bottom bottom', scrub: 1,
     onUpdate: (st) => totems.setStep(Math.min(TOTEMS.length - 1, Math.floor(st.progress * TOTEMS.length * .999 + .12))) } });
-  SP.forEach((ph) => tn.fromTo(ph.firstElementChild, { scale: 1.12 }, { scale: 1, duration: .25, ease: 'none' }, (+ph.dataset.i) * .23));
+  SP.forEach((ph) => tn.fromTo(ph.firstElementChild, { scale: 1.12 }, { scale: 1, duration: .25, ease: 'none' }, (+ph.dataset.i) * TOTEM_GAP));
   for (let i = 1; i < TOTEMS.length; i++) {
-    const at = i * .23;
+    const at = i * TOTEM_GAP;
     tn.to(SP[i], { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: .12, ease: 'power2.inOut' }, at - .06)
       .to(SS[i - 1], { autoAlpha: 0, y: -22, filter: 'blur(4px)', duration: .05, ease: 'power2.inOut' }, at - .06)
       .to(SS[i], { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: .06, ease: 'power3.out' }, at - .01);
   }
   tn.to({}, { duration: .1 }, .92);
-
-  /* Escena 4: simulación de la Reunión Unificada */
-  const mp = { p: 0 };
-  gsap.timeline({ scrollTrigger: { trigger: '#s3', start: 'top top', end: 'bottom bottom', scrub: .8 } })
-    .to(mp, { p: 1, duration: 1, ease: 'none', onUpdate: () => meetUI.update(mp.p) });
 
   window.addEventListener('load', () => ScrollTrigger.refresh());
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
@@ -1650,15 +1269,12 @@ function makeScroller(selector) {
    13B. NAVEGACIÓN TIPO DIAPOSITIVAS (botones, teclado y control remoto)
    ===================================================================== */
 const DECK = Object.freeze([
-  { sel: '#s1', label: 'Un territorio que se ve', at: [0, .36, .8] },
+  { sel: '#s1', label: ['Ver el territorio', 'El primer paso', 'Gemelo territorial'], at: [0, .36, .8] },
   { sel: '#sP', label: 'Lo que Internet no ve', flow: true },
-  { sel: '#sT', label: 'Esto ya existe', pan: true },
-  { sel: '#sO', label: 'El primer paso', flow: true },
   { sel: '#s5', label: 'Por capas, no de golpe', at: [1 / 6, .5, 5 / 6] },
   { sel: '#sSI', label: 'Un sistema, tres miradas', flow: true },
-  { sel: '#s3', label: 'Arrancar cuesta una jornada', at: MEET_STEPS.map((_, i) => i === MEET_STEPS.length - 1 ? .97 : (MEET_BOUNDS[i] + MEET_BOUNDS[i + 1]) / 2) },
-  { sel: '#sN', label: 'Puertas en el territorio', at: [0, .28, .51, .75] },
-  { sel: '#s6', label: 'Una casa para la innovación', flow: true },
+  { sel: '#sN', label: 'Puertas en el territorio', at: TOTEMS.map((_, i) => i ? Math.min(.8, i * TOTEM_GAP + .05) : 0) },
+  { sel: '#sPr', label: 'La propuesta', flow: true },
 ]);
 
 function createDeck(moving) {
@@ -1670,22 +1286,20 @@ function createDeck(moving) {
   const pinOf = (el) => moving ? ScrollTrigger.getAll().find((t) => t.pin === el) : null;
   function flowStops(el, label, out) {
     const vh = innerHeight, top = pageTop(el), last = top + Math.max(0, el.offsetHeight - vh);
-    // Si la escena apenas excede la pantalla, una sola parada alineada abajo muestra todo (incluido su botón final)
-    if (last - top <= vh * .3) { out.push({ y: last, label }); return; }
-    for (let y = top; y < last - vh * .3; y += vh * .85) out.push({ y, label });
-    out.push({ y: last, label });
+    // Una parada por escena (el total no cambia con la pantalla): abajo si apenas excede la pantalla, arriba si es más alta
+    out.push({ y: last - top <= vh * .3 ? last : top, label });
   }
   function compute() {
     const out = [];
     DECK.forEach((d) => {
       const el = $(d.sel); if (!el) return;
-      if (!moving || d.flow) { flowStops(el, d.label, out); return; }
+      const labelAt = (k) => (Array.isArray(d.label) ? d.label[k] || d.label[0] : d.label);
+      if (!moving || d.flow) { flowStops(el, labelAt(0), out); return; }
       const st = pinOf(el);
       let a, b;
       if (st) { a = st.start; b = st.end; } else { a = pageTop(el); b = a + Math.max(0, el.offsetHeight - innerHeight); }
-      const n = Math.max(1, Math.round((b - a) / (innerWidth * .9)));
-      const fr = d.pan ? Array.from({ length: n + 1 }, (_, k) => k / n) : d.at;
-      fr.forEach((f) => out.push({ y: a + (b - a) * f, label: d.label }));
+      const fr = d.pan ? Array.from({ length: d.pan }, (_, k) => k / (d.pan - 1)) : d.at;
+      fr.forEach((f, k) => out.push({ y: a + (b - a) * f, label: labelAt(k) }));
     });
     const max = document.documentElement.scrollHeight - innerHeight;
     return out.map((s) => ({ ...s, y: Math.round(clamp(s.y, 0, max)) }))
@@ -1775,15 +1389,12 @@ function createDeck(moving) {
    ===================================================================== */
 (function init() {
   const hero = createHero();
-  const gallery = createGallery();
   const totems = createTotems();
-  const meeting = createMeeting($('#meetCv'));
-  const meetUI = createMeetingUI(meeting, makeScroller('#s3'));
 
   const s5Scroller = makeScroller('#s5');
   const graph = createGraph({ onStageRequest(n) { const go = s5Scroller(); if (!go) return false; go((n - .5) / MAX_STAGE); return true; } });
 
-  const moving = setupMotion({ hero, meetUI, totems });
+  const moving = setupMotion({ hero, totems });
   createDeck(moving);
   if (moving) ScrollTrigger.create({ trigger: '#s5', start: 'top top', end: 'bottom bottom', onUpdate: (st) => graph.setStage(1 + Math.min(MAX_STAGE - 1, Math.floor(st.progress * MAX_STAGE))) });
   // Precarga de medios: tras la carga inicial, todas las imágenes pasan a carga inmediata
@@ -1792,7 +1403,8 @@ function createDeck(moving) {
   store.sub(() => requestAnimationFrame(() => { if (document.readyState === 'complete') warm(); }));
 
   const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
-  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = RM ? '0ms' : `${(i % 6) * 60}ms`; io.observe(el); });
+  // Las piezas de la capa 1 del hero las activa su timeline; sin movimiento, el observador
+  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = RM ? '0ms' : `${(i % 6) * 60}ms`; if (!(moving && el.closest('.s1-layer'))) io.observe(el); });
 
   const slot = $('#videoSlot');
   const video = createDialog($('#dlgVideo'), {
@@ -1800,23 +1412,19 @@ function createDeck(moving) {
     onClose() { slot.innerHTML = ''; },
   });
   $('#openVideo').addEventListener('click', video.open);
-  $('#road').innerHTML = ROADMAP.map((r, i) => `<li><span>${i + 1}</span><div><small>${esc(r.w)}</small><b>${esc(r.t)}</b><p>${esc(r.d)}</p></div></li>`).join('');
-  const road = createDialog($('#dlgRoad'));
   const off = createDialog($('#dlgOff'));
   $('#offZip').href = CONFIG.ZIP_URL;
   if (location.protocol === 'file:') $('#deckDl').hidden = true; // ya es la copia local
   else $('#deckDl').addEventListener('click', off.open);
-  $('#openRoad').addEventListener('click', road.open);
 
   const syncBtn = $('#sync'), syncTx = $('#syncTx');
   let lastOps = null;
   store.sub((s) => {
     syncBtn.dataset.s = s.status; syncTx.textContent = s.label;
-    if (s.ops !== lastOps) { lastOps = s.ops; hero.setOperators(s.ops); meetUI.setOperators(s.ops); }
-    gallery.render(s); totems.render(s); graph.setData(s);
+    if (s.ops !== lastOps) { lastOps = s.ops; hero.setOperators(s.ops); }
+    totems.render(s); graph.setData(s);
     if (moving) ScrollTrigger.refresh();
   });
-  if (!moving) meetUI.update(1);
   syncBtn.addEventListener('click', sync);
   sync();
   const iv = setInterval(() => { if (!document.hidden) sync(); }, CONFIG.REFRESH_MS);
